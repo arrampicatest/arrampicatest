@@ -81,6 +81,32 @@ td:first-child,th:first-child{background:#000}
 .c-fd .mark:not(.prev):not(.yr),.c-en .mark:not(.prev):not(.yr){background:#ffdc73}
 .strip.start{background:#fff;color:#000}.strip.start button{color:#000;border-color:#000;margin:6px 4px 0 0}
 .mark.prev.better{background:#72e88f;box-shadow:0 0 0 1px rgba(0,0,0,.55)}.mark.prev.worse{background:#7d0a14}
+nav{gap:6px}nav button{flex:1;min-width:0;padding:11px 4px}
+input,select{font-size:16px}
+.hcard{background:#161616;border-left:6px solid;border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.htop b{font-weight:600;font-size:15px}.htop svg{flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{flex:none;min-width:84px;background:#262626;border-radius:12px;padding:6px 10px}.chip small{display:block;font-size:11px;color:#a5a5a5}.chip b{font-size:18px;font-weight:600}
+.chip.hit{background:#ffc229;color:#000}.chip.hit small{color:#000}
+.coach{margin-top:22px}.coach button{border-color:#000;color:#000;margin:4px 0}
+.coach .verdict{display:inline-block;background:#fff;border-radius:999px;padding:3px 14px;margin:6px 0;font-weight:600}
+.coach .verdict.up{color:#0f6b2c}.coach .verdict.dn{color:#8c0a14}.coach .verdict.gold{color:#000}
+@media (max-width:420px){main{padding:12px 12px 40px}.card,.strip{padding-left:14px;padding-right:14px;border-radius:22px}h1{font-size:26px}}
+main{padding-bottom:6px!important}body{padding-bottom:0!important;min-height:0}:root{padding-bottom:env(safe-area-inset-bottom,0px)}
+#view>:last-child,.card:last-child{margin-bottom:0}
+nav{gap:6px}nav button{flex:0 0 auto;padding:10px 14px}
+nav button.on.wk-g,nav button.on.wk-r,nav button.on.wk-v{box-shadow:none}
+#who.empty{background:#ff6978;border-color:#ff6978;color:#000}
+.c-en{--fill:#000}
+.mark.prev.better{background:#fff;box-shadow:none}.c-fx .mark.prev.better{background:#444}
+.bar.max .zone{display:none}.bar.max .mark:not(.prev):not(.yr){left:calc(100% - 3px)!important}
+.done{background:#765600;color:#fff;border-radius:6px;padding:1px 8px;font-weight:600}
+.star{color:#765600;font-size:18px;margin-left:5px}.c-fd .star,.c-en .star{color:#ffdc73}
+.acts{justify-content:space-between;flex-wrap:nowrap}#jpg{border-radius:12px;margin-left:auto}
+#view .row{cursor:pointer}#view .row.off{opacity:.45}
+.card.c-fz input,.card.c-fz select{background:#fff;color:#000;border-color:rgba(0,0,0,.35)}
+#view .row.off{background:#000;opacity:.4;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:12px}
+.card.c-fz input,.card.c-fz select{background:#765600;color:#fff;border-color:#765600}.card.c-fz select option{background:#765600;color:#fff}
 </style>
 </head>
 <body>
@@ -121,7 +147,7 @@ const UNIT={tot:"% BW",load:"% BW",sec:" s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4 (4 = obiettivo)",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
 const KEY="test-arrampicata-open-v1";
-const EXP={lvl:"esempio (segnaposto)",std:{a:150,b:120,c:85,d:300,e:230,f:120,g:130,h:10,i:40,j:25,k:100,l:4}};
+const EXP={lvl:"6A donna",std:{a:161,e:253,g:140,h:13,i:41,j:25,k:105,l:4}};
 let S={schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const DEFB={a:0,b:0,c:0,d:0,e:0,f:0,g:0,h:0,i:0,j:0,k:0,l:0};
@@ -144,12 +170,13 @@ const dfmt=d=>d.split("-").reverse().join("/");
 const sorted=()=>[...S.tests].sort((a,b)=>a.date<b.date?-1:1);
 const norm=x=>String(x).trim().toLowerCase();
 const same=(a,b)=>norm(a)==norm(b)||(/palm/i.test(a)&&/palm/i.test(b));
-function boxRaw(e){const c=num(e.v.kc),h=num(e.h);return c!==null&&h?String(c/h*100):e.v.k}
+function boxRaw(e){const c=num(e.v.kc),h=num(e.h)||num(S.prof.h);return c!==null&&h?String(c/h*100):e.v.k}
 function lvlOf(r){if(r==null||String(r).trim()==="")return null;const n=num(r);if(n!==null&&n>=0&&n<=4)return n;return /livello\s*5/i.test(r)?3:null}
 function val(e,t){const raw=t[0]=="k"?boxRaw(e):e.v[t[0]];if(t[3]=="lvl")return lvlOf(raw);if(t[3]=="txt")return raw||null;const x=num(raw);if(x===null)return null;if(t[3]=="tot"||t[3]=="load"){const b=num(e.bw);return b?x/b*100:null}return x}
 const ser=t=>sorted().map(e=>({d:e.date,v:val(e,t),e})).filter(p=>p.v!==null);
 function fmt(t,v,short){if(t[3]=="txt")return v;if(t[3]=="lvl")return short?String(Math.round(v)):LVL[Math.round(v)];const s=t[3]=="sec"||t[3]=="rep"?String(Math.round(v)):f1(v);return short?s:s+UNIT[t[3]]}
-const pos=r=>Math.max(0,Math.min(r*78,100));
+const isMax=t=>t[3]=="lvl"&&(num(S.std[t[0]])??4)>=4;
+const pos=(r,m=78)=>Math.max(0,Math.min(r*m,100));
 function ratio(t,v){const sd=S.std[t[0]];if(t[3]=="txt")return same(v,sd)?1:(v?.95:0);const n=num(sd)??(t[3]=="lvl"?4:null),b=num(S.base[t[0]])??0;return n&&n>b?(v-b)/(n-b):0}
 function info(t,L,P,r,Y){let x=r>=1?'<span class="gold">Obiettivo raggiunto</span>':(t[3]=="txt"?"Obiettivo non ancora raggiunto":"avanzamento "+Math.round(r*100)+"% verso l’obiettivo");
  if(P&&t[3]!="txt"){const d=L.v-P.v;x+=` · <span class="${d>0?"up":d<0?"dn":""}">${d>0?"+":d<0?"−":"= "}${t[3]=="lvl"?Math.abs(d)+(Math.abs(d)==1?" livello":" livelli"):fmt(t,Math.abs(d))}</span> vs prec.`}
@@ -160,51 +187,60 @@ function rm(){const e=sorted().filter(e=>num(e.v.g)!==null).pop();if(!e)return""
 function strip(){const d=lastTest(),out=[];
  if(d){const nx=new Date(day0(d).getTime()+56*864e5),dd=Math.round((nx-today0())/864e5);
   out.push(`Prossimo test: <b>${dfmt(isoD(nx))}</b> · ${dd>=0?"tra "+dd+" giorni":`<span class="dn">scaduto da ${-dd} giorni</span>`}`)}
- const bd=S.lastBackup?Math.round((today0()-day0(S.lastBackup))/864e5):null;
- if(bd===null||bd>30)out.push(`<span class="dn">Backup: ${bd===null?"mai fatto":bd+" giorni fa"}</span> – <a href="#" id="bk">esporta ora</a>`);
- if(!out.length)return"";
- return `<div class="strip">${out.join("<br>")}</div>`}
+ return (out.length?`<div class="strip">${out.join("<br>")}</div>`:"")+bkNote()}
 function intro(){const noStd=!TA().some(t=>t[3]!="lvl"&&num(S.std[t[0]])!==null);let h="";
- if(noStd)h+='<div class="strip start"><b>Per iniziare:</b> nella scheda Profilo inserisci il livello e gli obiettivi di riferimento e scegli i test che fai; poi aggiungi i risultati in Test.<br><button class="small" id="goprof">Vai al Profilo</button> <button class="small" id="exm">Carica profilo di esempio (segnaposto)</button></div>';
+ if(noStd)h+='<div class="strip start"><p style="margin:0 0 10px;font-weight:600">Imposta da dove parti, dove sei ora e dove vuoi arrivare. Io ti suggerisco come arrivarci, e ti mostro a che punto sei.</p><b>Per iniziare:</b> nella scheda Profilo inserisci il livello e gli obiettivi di riferimento e scegli i test che fai; poi aggiungi i risultati in Test.<br><button class="small" id="goprof">Vai al Profilo</button> <button class="small" id="exm">Carica profilo di esempio (6A donna)</button></div>';
  return h}
 const pname=()=>(S.prof.name||"").trim();
 const pslug=()=>pname()?pname().replace(/[^\p{L}\p{N}-]+/gu,"_")+"-":"";
 function doExportProfile(){const o={tipo:"profilo-test-arrampicata",schema:2,prof:S.prof,lvl:S.lvl,act:S.act,std:S.std,base:S.base,proto:S.proto,cyc:{ds:S.cyc.ds},bands:S.bands},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="arrampicatest-profilo-"+pslug()+(S.lvl||"senza-livello").replace(/[^\w-]+/g,"_")+"-"+isoD(new Date())+".json";a.click()}
 function importProfile(p){for(const k of ["prof","lvl","act","std","base","proto","bands"])if(p[k]!==undefined)S[k]=p[k];if(p.cyc&&p.cyc.ds!==undefined)S.cyc.ds=p.cyc.ds;normS();save()}
-function loadExample(){S.std={...EXP.std};S.lvl=EXP.lvl;S.base={...DEFB};save();go(page)}
-function bindHome(){const b=$("#bk");if(b)b.onclick=e=>{e.preventDefault();doExport()};
+function loadExample(){S.std={...EXP.std};S.lvl=EXP.lvl;S.base={...DEFB};for(const t of T){const n=num(S.std[t[0]]);if(n!==null&&BR[t[3]]!==undefined)S.base[t[0]]=Math.round(n*BR[t[3]]*10)/10}save();go(page)}
+function bindHome(){const b=$("#bk");if(b)b.onclick=doExport;
  if($("#goprof"))$("#goprof").onclick=()=>go("std");if($("#exm"))$("#exm").onclick=loadExample}
-function doExport(){S.lastBackup=isoD(new Date());save();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="arrampicatest-backup-"+pslug()+S.lastBackup+".json";a.click();if(page=="home")go("home")}
+const bkSig=()=>JSON.stringify(sorted().filter(e=>Object.values(e.v).some(v=>String(v??"").trim()!=="")).map(e=>[e.date,e.bw,e.h,e.v]));
+function bkNote(){const s=bkSig();return s!=="[]"&&s!==S.bkSig?'<div class="strip"><b>Nuovi risultati da salvare.</b><br><button class="small" id="bk" style="margin-top:8px">Salva il backup</button></div>':""}
+async function doExport(){const day=isoD(new Date()),sig=bkSig(),txt=JSON.stringify(Object.assign({},S,{lastBackup:day,bkSig:sig}),null,1),name="arrampicatest-backup-"+pslug()+day;
+ const done=()=>{S.lastBackup=day;S.bkSig=sig;save();if(page=="home"||page=="storico")go(page)};
+ if(navigator.share&&navigator.canShare&&matchMedia("(pointer:coarse)").matches){
+  const f=[new File([txt],name+".json",{type:"application/json"}),new File([txt],name+".txt",{type:"text/plain"})].find(x=>navigator.canShare({files:[x]}));
+  if(f){try{await navigator.share({files:[f]});done();return}catch(e){if(e.name=="AbortError")return}}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name+".json";a.click();done()}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function home(){
- let h=intro()+strip()+`<p class="sub">Obiettivi${S.lvl?" · livello <b>"+S.lvl+"</b>":""} · oro: obiettivo · test precedente: verde se sei migliorato, rosso scuro se sei peggiorato (grigio se uguale) · grigio chiaro: circa 1 anno fa</p>`;
+ let h=intro()+strip()+`<p class="sub">Obiettivi${S.lvl?" · livello <b>"+S.lvl+"</b>":""} · oro: obiettivo · bianco (grigio scuro su Flessibilità): progresso · rosso scuro: calo · grigio chiaro: 1 anno fa</p>`;
  for(const k in CATS){if(!TA().some(x=>x[1]==k))continue;
   h+=`<section class="card c-${k}"><h2>${CATS[k][0]}</h2>`;
   for(const t of TA().filter(x=>x[1]==k)){
    const s=ser(t),L=s.at(-1),P=s.at(-2),Y=yrAgo(s,L),sd=S.std[t[0]],r=L?ratio(t,L.v):0,n=num(sd);
-   h+=`<div class="row"><div class="name">${t[2]}</div><div class="vals"><span>${L?fmt(t,L.v):"Nessun risultato"}</span><span class="gold">${t[3]=="txt"?sd:(n===null?"–":fmt(t,n))}</span></div>
-   <div class="bar"><div class="zone"></div><div class="fill" style="width:${pos(r)}%"></div>${Y?`<div class="mark yr" style="left:${pos(ratio(t,Y.v))}%"></div>`:""}${P?`<div class="mark prev${L.v>P.v?" better":L.v<P.v?" worse":""}" style="left:${pos(ratio(t,P.v))}%"></div>`:""}<div class="mark"></div></div>
+   h+=`<div class="row"><div class="name">${t[2]}</div><div class="vals"><span>${L?(r>=1?`<span class="done">${fmt(t,L.v)}</span><span class="star">★</span>`:fmt(t,L.v)):"Nessun risultato"}</span><span class="gold">${t[3]=="txt"?sd:(n===null?"–":fmt(t,n))}</span></div>
+   <div class="bar${isMax(t)?" max":""}"><div class="zone"></div><div class="fill" style="width:${pos(r,isMax(t)?100:78)}%"></div>${Y?`<div class="mark yr" style="left:${pos(ratio(t,Y.v),isMax(t)?100:78)}%"></div>`:""}${P?`<div class="mark prev${L.v>P.v?" better":L.v<P.v?" worse":""}" style="left:${pos(ratio(t,P.v),isMax(t)?100:78)}%"></div>`:""}<div class="mark"></div></div>
    <div class="ok">${n===null&&t[3]!="lvl"?"Obiettivo non impostato: scheda Profilo":(L?info(t,L,P,r,Y):"")}</div>${t[0]=="g"?rm():""}</div>`}
   h+="</section>"}
  return h}
 function spark(t){if(t[3]=="txt")return"";const s=ser(t);if(s.length<2)return"";const r=s.map(p=>ratio(t,p.v)),lo=Math.min(...r,1),hi=Math.max(...r,1),w=84,h=24,y=q=>h-3-(q-lo)/(hi-lo||1)*(h-6);
  const pts=r.map((q,i)=>`${3+i*(w-6)/(r.length-1)},${y(q)}`).join(" ");
  return `<svg width="${w}" height="${h}"><line x1="0" x2="${w}" y1="${y(1)}" y2="${y(1)}" stroke="var(--gold)" stroke-dasharray="3 3"/><polyline points="${pts}" fill="none" stroke="var(--txt)" stroke-width="1.6"/></svg>`}
-const bkHtml=()=>`<div class="top"><button id="ex">Esporta backup</button><label class="btn">Importa backup<input type="file" id="im" accept=".json" hidden></label><span class="sub" id="st"></span></div><p class="note">I dati sono salvati in questo browser: esporta un backup ogni tanto (file .json) per non perderli.</p>`;
-function storico(){const es=sorted();if(!es.length)return'<p class="sub">Nessun test salvato.</p>'+bkHtml();
- let h=`<p class="sub">Valori per data, evidenziati quando raggiungono l’obiettivo. Andamento: linea tratteggiata = obiettivo.</p><div class="scroll"><table><thead><tr><th>Test</th>${es.map(e=>`<th>${dfmt(e.date).slice(0,5)}<br>${e.date.slice(0,4)}</th>`).join("")}<th>Andamento</th></tr></thead><tbody>`;
- h+=`<tr><td>Peso (kg)</td>${es.map(e=>`<td>${num(e.bw)!==null?f1(num(e.bw)):"–"}</td>`).join("")}<td></td></tr>`;
+const bkHtml=()=>`<div class="top"><button id="ex">Esporta backup</button><label class="btn">Importa backup<input type="file" id="im" accept=".json,.txt" hidden></label><span class="sub" id="st"></span></div><p class="note">I dati sono salvati in questo browser: esporta un backup ogni tanto (file .json) per non perderli.</p>`;
+function storico(){return bkNote()+storicoBody()}
+function storicoBody(){const es=sorted();if(!es.length)return'<p class="sub">Nessun test salvato.</p>'+bkHtml();
+ let h=`<p class="sub">Dal più recente. Scorri di lato le date; in giallo i valori che raggiungono l’obiettivo. Linea tratteggiata = obiettivo.</p>`;
+ const rv=[...es].reverse();
+ const chip=(d,v,ok)=>`<div class="chip${ok?" hit":""}"><small>${dfmt(d)}</small><b>${v}</b></div>`;
+ const hc=(n,col,sp,chips)=>`<section class="hcard" style="border-color:${col}"><div class="htop"><b>${n}</b>${sp}</div><div class="chips">${chips}</div></section>`;
  const SU={tot:" · kg totali",load:" · kg",sec:" · s",rep:" · rip.",pct:" · cm",lvl:" · livello 0–4"};
  const scell=(t,e,v)=>{const raw=num(e.v[t[0]]);if(t[0]=="k"){const cm=num(e.v.kc);return cm!==null?f1(cm):(v===null?"–":f1(v)+"%")}if(t[0]=="g")return raw===null?"–":f1(raw*36/35);if(t[3]=="tot"||t[3]=="load")return raw===null?"–":f1(raw);return v===null?"–":fmt(t,v,1)};
- for(const t of TA()){const hc=["a","e","g","k"].includes(t[0])?CATS[t[1]][1]:null;h+=`<tr${hc?` style="background:${hc}33"`:""}><td${hc?` style="background:linear-gradient(${hc}33,${hc}33),var(--bg)"`:""}>${t[0]=="g"?"Trazioni 1RM stimato · kg totali":t[2]+(SU[t[3]]||"")}</td>`;for(const e of es){const v=val(e,t),c=scell(t,e,v);h+=c=="–"?"<td>–</td>":`<td class="${v!==null&&t[0]!="g"&&ratio(t,v)>=1?"gold":""}"${t[3]=="lvl"?` title="${LVL[Math.round(v)]}"`:""}>${c}</td>`}h+=`<td>${spark(t)}</td></tr>`}
- return h+"</tbody></table></div>"+confronto()+bkHtml()}
+ for(const t of TA()){const c=rv.map(e=>{const v=val(e,t),x=scell(t,e,v);return x=="–"?"":chip(e.date,x,v!==null&&t[0]!="g"&&ratio(t,v)>=1)}).join("");
+  if(c)h+=hc(t[0]=="g"?"Trazioni 1RM stimato · kg totali":t[2]+(SU[t[3]]||""),CATS[t[1]][1],spark(t),c)}
+ return h+confronto()+bkHtml()}
 let cur=null,arm=false;
 function testi(){const es=sorted();if(!es.find(e=>e.date==cur))cur=es.length?es.at(-1).date:null;arm=false;
  const e=S.tests.find(x=>x.date==cur);
  let h=`<div class="top"><label class="f">Data <select id="sel">${es.map(x=>`<option value="${x.date}" ${x.date==cur?"selected":""}>${dfmt(x.date)}</option>`).join("")}</select></label><label class="f">Nuova data <input type="date" id="nd" class="wide"></label><button id="add">Aggiungi</button></div>`;
  if(!e)return h+'<p class="sub">Aggiungi una data per inserire i risultati (anche passate o future).</p>';
  h+=`<section class="card"><div class="frow"><span>Peso corporeo<small>kg, pesati il giorno del test</small></span><input id="bwi" inputmode="decimal" value="${e.bw||""}"></div>`;
- const kt=()=>{const v=val(e,T.find(z=>z[0]=="k"));return v===null?"":(num(e.v.kc)!==null&&num(e.h)?"":"Valore salvato in precedenza: ")+"= "+f1(v)+"% dell’altezza"};
- for(const t of TA()){if(t[0]=="k"){h+=`<div class="frow"><span>${t[2]}<small>misura del test (cm) · altezza (cm)</small></span><span><input class="pin" data-id="kc" inputmode="decimal" placeholder="misura" value="${e.v.kc||""}"> <input class="pin" id="hti" inputmode="decimal" placeholder="altezza" value="${e.h||""}"></span></div><div class="note" id="kpct" style="margin:0 0 8px">${kt()}</div>`;continue}
+ const kt=()=>{const v=val(e,T.find(z=>z[0]=="k"));return num(e.v.kc)!==null&&!(num(e.h)||num(S.prof.h))?"Inserisci l’altezza nel Profilo.":v===null?"":(num(e.v.kc)!==null&&(num(e.h)||num(S.prof.h))?"":"Valore salvato in precedenza: ")+"= "+f1(v)+"% dell’altezza"};
+ for(const t of TA()){if(t[0]=="k"){h+=`<div class="frow"><span>${t[2]}<small>misura del test (cm) · l’altezza viene dal Profilo</small></span><span><input class="pin" data-id="kc" inputmode="decimal" placeholder="misura" value="${e.v.kc||""}"></span></div><div class="note" id="kpct" style="margin:0 0 8px">${kt()}</div>`;continue}
  if(t[0]=="l"){const raw=e.v.l||"",lv=lvlOf(raw),ok=raw!==""&&num(raw)!==null&&num(raw)>=0&&num(raw)<=4;
   h+=`<div class="frow"><span>${t[2]}<small>livello da 0 a 4 (4 = obiettivo)</small></span><select data-id="l"><option value=""${raw===""?" selected":""}>—</option>${raw!==""&&!ok?`<option value="${raw}" selected>${raw}${lv!==null?" (valore precedente, vale "+lv+")":" (non riconosciuto)"}</option>`:""}${LVL.map((n,i)=>`<option value="${i}"${ok&&num(raw)==i?" selected":""}>${i} · ${n}</option>`).join("")}</select></div>`;continue}
  h+=`<div class="frow"><span>${t[2]}<small>${t[4]}</small></span><input data-id="${t[0]}" inputmode="decimal" value="${e.v[t[0]]||""}"${t[3]=="txt"?' class="wide"':""}></div>`}
@@ -218,10 +254,9 @@ function bindTest(){const e=S.tests.find(x=>x.date==cur);
    const a=num(e.bw),b=num(pe.bw);if(a!==null&&b&&Math.abs(a-b)/b>.1)w.push("Peso corporeo: variazione oltre il 10% rispetto al test precedente: controlla il valore.")}
   const el=$("#vw");if(el)el.innerHTML=w.join("<br>")};
  $("#bwi").oninput=ev=>{e.bw=ev.target.value;save();chk()};
- const upK=()=>{const x=$("#kpct");if(x){const v=val(e,T.find(z=>z[0]=="k"));x.textContent=v===null?"":(num(e.v.kc)!==null&&num(e.h)?"":"Valore salvato in precedenza: ")+"= "+f1(v)+"% dell’altezza"}};
- document.querySelectorAll("[data-id]").forEach(i=>i.oninput=()=>{e.v[i.dataset.id]=i.value;save();upK();chk()});
+ const upK=()=>{const x=$("#kpct");if(x){const v=val(e,T.find(z=>z[0]=="k"));x.textContent=v===null?"":(num(e.v.kc)!==null&&(num(e.h)||num(S.prof.h))?"":"Valore salvato in precedenza: ")+"= "+f1(v)+"% dell’altezza"}};
+ document.querySelectorAll("[data-id]").forEach(i=>i.oninput=()=>{e.v[i.dataset.id]=i.value;if(i.dataset.id=="kc")e.h=S.prof.h||e.h;save();upK();chk()});
  chk();
- $("#hti").oninput=ev=>{e.h=ev.target.value;save();upK()};
  $("#del").onclick=()=>{if(!arm){arm=true;$("#del").textContent="Conferma eliminazione";return}S.tests=S.tests.filter(x=>x!==e);cur=null;save();go("test")}}
 const CMP=[["a",6,"rel"],["e",10,"rel"],["g",5,"rel"],["h",1,"abs"],["i",5,"rel"],["j",1,"abs"]];
 const LBL={s:"serie",r:"rip.",p:"%",t:"rec",u:"incremento"};
@@ -242,14 +277,14 @@ function applyAdj(id,v,step,lt){if(S.adj[id])revertAdj(id,"sostituita");
 const nmC=t=>t[0]=="g"?"Trazioni 1RM (stimato)":t[2];
 const cfm=(t,p)=>{const raw=num(p.e.v[t[0]]);if(t[0]=="g")return f1(raw*36/35)+" kg";if(t[3]=="tot"||t[3]=="load")return f1(raw)+" kg";return fmt(t,p.v)};
 function confronto(){
- let h='<section class="card" style="margin-top:22px;padding:6px 16px 12px"><h2 class="h2" style="font-size:19px;margin:10px 0 6px">Allenatore virtuale</h2><p class="sub" id="cmsg" style="color:var(--red);margin:0 0 4px"></p>';
+ let h='<section class="card c-fd coach" style="padding-bottom:14px"><h2 class="h2" style="font-size:19px;margin:10px 0 6px">Allenatore virtuale</h2><p class="sub" id="cmsg" style="color:#000;font-weight:600;margin:0 0 4px"></p>';
  for(const [id,b0,k] of CMP){if(S.act[id]===false)continue;const b=num(S.bands[id])??b0,t=T.find(z=>z[0]==id),s=ser(t),act=S.adj[id];
   h+=`<div class="cmp"><b>${nmC(t)}</b>`;
   if(s.length<2){h+='<div class="mut">Servono almeno due test.</div></div>';continue}
   const L=s.at(-1),P=s.at(-2),d=L.v-P.v,rel=P.v?d/P.v*100:0,m=k=="rel"?rel:d,v=m>b?"up":m<-b?"down":"stall",days=Math.round((day0(L.d)-day0(P.d))/864e5),sg=d>0?"+":d<0?"−":"";
   const dt=k=="rel"?`${sg}${f1(Math.abs(rel))}%`:`${sg}${Math.abs(Math.round(d))} rip.`;
   h+=` <span class="mut">${dfmt(P.d)} a ${dfmt(L.d)}: ${cfm(t,P)} a ${cfm(t,L)} (${dt}; soglia ±${b}${k=="rel"?"%":" rip."})</span>`;
-  h+=`<div class="${v=="up"?"up":v=="down"?"dn":"gold"}" style="font-weight:600">${v=="up"?"Miglioramento":v=="down"?"Peggioramento":"Stallo"}</div>`;
+  h+=`<div><span class="verdict ${v=="up"?"up":v=="down"?"dn":"gold"}">${v=="up"?"Miglioramento":v=="down"?"Peggioramento":"Stallo"}</span></div>`;
   if(days<42)h+=`<div class="mut">Intervallo di ${days} giorni (meno di 6 settimane): confronto poco affidabile.</div>`;
   let step=1;
   if(v=="up")h+='<div>Oltre il rumore di misura: nessuna modifica.</div>';
@@ -266,7 +301,7 @@ function confronto(){
  const hs=S.hist.slice(-8).reverse();
  if(hs.length)h+='<h2 class="h2">Registro modifiche</h2>'+hs.map(x=>`<div class="note" style="margin:4px 0">${dfmt(x.d)} · ${nmC(T.find(z=>z[0]==x.id))} · ${x.kind=="stall"?"stallo, passo "+x.step:"cautela"}: ${x.txt} · <b>${x.st}</b></div>`).join("");
  return h+"</section>"}
-function bindSto(){$("#ex").onclick=doExport;
+function bindSto(){$("#ex").onclick=doExport;if($("#bk"))$("#bk").onclick=doExport;
  const rd=(el,fn)=>el.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{fn(JSON.parse(r.result))}catch(x){const m=$("#st");if(m)m.textContent="File non valido.";else el.parentNode.firstChild.textContent="File non valido"}};r.readAsText(f)};
  rd($("#im"),p=>{if(!Array.isArray(p.tests))throw 0;S=Object.assign(S,p);normS();save();go("storico");$("#st").textContent="Backup importato."});
  document.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const [id,v,st,lt]=b.dataset.ap.split("|");
@@ -307,11 +342,11 @@ function cycUI(w){const W=wk(w),c=S.cyc,d=cycStart(),n=weeksSince();
  let h='<div class="pills">'+[1,2,3,4,5,6,7,8].map(i=>`<button class="pill${i==w?" on":""}" data-w="${i}">${i}</button>`).join("")+"</div>";
  h+=`<p class="sub"><b>Settimana ${w} di 8</b> · ciclo ${W.c} · ${W.name} ${W.deload?`(−${c.ds} serie e carichi ridotti per esercizio${W.c==2?"; +1 passo rispetto allo scarico del ciclo 1":""})`:W.step?`(+${W.step} ${W.step==1?"passo":"passi"} di incremento, ogni esercizio con la sua %)`:"(carichi del test)"}.`;
  if(d)h+=` Ciclo partito il ${dfmt(d)}${n>8?" · ciclo concluso: nuovo test e ricomincia dalla settimana 1.":" · oggi sei alla settimana "+Math.max(n,1)+"."}`;
- return h+'</p><div class="top"><button id="rst" class="small">Ricomincia dalla settimana 1</button></div>'}
+ return h+'</p><div class="top acts"><button id="rst" class="small">Ricomincia dalla settimana 1</button><button id="jpg" class="small" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'}
 function allen(){const w=selW||curW(),F=farId();
- let h='<div class="top"><button id="jpg" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'+cycUI(w)+adjInfo()+'<p class="sub">2 sedute a settimana per esercizio. Protocolli da fonti pubbliche (NSCA, ACSM, Lattice Training 2018), adattati (fonti nella pagina Protocolli). Non farli tutti insieme: scegli in base all’obiettivo del ciclo. La riga in rosso è il test più lontano dall’obiettivo: la priorità su cui insistere.</p><section class="card">';
+ let h=''+cycUI(w)+adjInfo()+'<section class="card">';
  for(const p of plan(w)){const t=T.find(x=>x[0]==p[0]),far=F&&F.id==p[0];
-  h+=`<div class="row${far?" far":""}"><div class="name"><span style="display:inline-block;height:12px;width:6px;border-radius:3px;margin-right:8px;background:${CATS[t[1]][1]}"></span><b>${p[1]}</b></div><div class="mut" style="font-size:13px">${p[2]}</div><div class="load" id="L${p[0]}">${p[3]}</div>${p[4]?`<input class="lf" data-l="${p[0]}" inputmode="decimal" placeholder="1RM lift misurato (kg)" value="${S.lift[p[0]]||""}">`:""}${p[5]?`<div class="mut" style="font-size:13px;margin-top:10px">${p[5][0]}</div><div class="load">${p[5][1]}</div>`:""}${far?`<div class="ok dn">Priorità: avanzamento ${Math.round(F.r*100)}% verso l’obiettivo (dalla base di partenza)</div>`:""}</div>`}
+  h+=`<div class="row${far?" far":""}${offList().includes(p[0])?" off":""}" data-ex="${p[0]}"><div class="name"><span style="display:inline-block;height:12px;width:6px;border-radius:3px;margin-right:8px;background:${CATS[t[1]][1]}"></span><b>${p[1]}</b></div><div class="mut" style="font-size:13px">${p[2]}</div><div class="load" id="L${p[0]}">${p[3]}</div>${p[4]?`<input class="lf" data-l="${p[0]}" inputmode="decimal" placeholder="1RM lift misurato (kg)" value="${S.lift[p[0]]||""}">`:""}${p[5]?`<div class="mut" style="font-size:13px;margin-top:10px">${p[5][0]}</div><div class="load">${p[5][1]}</div>`:""}${far?`<div class="ok dn">Priorità: avanzamento ${Math.round(F.r*100)}% verso l’obiettivo (dalla base di partenza)</div>`:""}</div>`}
  return h+'</section><p><button id="pg" class="small">Protocolli e fonti</button></p>'}
 function exportJpg(){
  const W=1080,P=56,F='Outfit,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif',items=plan(),W8=selW||curW(),FA=farId(),m=document.createElement("canvas").getContext("2d");
@@ -378,7 +413,9 @@ function exportPdf(){
   box(X0,L.top,TW,L.h,null,1.4)}
  if(pname()){x.textAlign="right";x.fillStyle="#000";fnt(8,0);x.fillText(pname(),(X0+TW)*K,48*K,180*K);x.textAlign="left"}
  cv.toBlob(bl=>{const fr=new FileReader();fr.onload=()=>{const pb=pdfFromJpeg(new Uint8Array(fr.result),PW,PH),a=document.createElement("a");a.href=URL.createObjectURL(pb);a.download="allenamento-"+pslug()+"ciclo"+c+"-"+new Date().toISOString().slice(0,10)+".pdf";a.click()};fr.readAsArrayBuffer(bl)},"image/jpeg",.92)}
-function bindAllen(){$("#jpg").onclick=()=>{exportJpg();setTimeout(exportPdf,600)};$("#pg").onclick=()=>go("proto");
+function offList(){const d=isoD(new Date());if(!S.off||S.off.d!==d){S.off={d,ids:[]};save()}return S.off.ids}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page=="allen")go("allen")});
+function bindAllen(){document.querySelectorAll("[data-ex]").forEach(r=>r.onclick=ev=>{if(ev.target.closest("input"))return;const l=offList(),i=l.indexOf(r.dataset.ex);i<0?l.push(r.dataset.ex):l.splice(i,1);save();r.classList.toggle("off",i<0)});$("#jpg").onclick=()=>{exportJpg();setTimeout(exportPdf,600)};$("#pg").onclick=()=>go("proto");
  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{selW=+b.dataset.w;go("allen")});
  let arm=false;$("#rst").onclick=()=>{if(!arm){arm=true;$("#rst").textContent="Conferma: riparti da oggi";return}S.cycStart=isoD(new Date());selW=null;save();go("allen")};
  document.querySelectorAll("[data-l]").forEach(i=>i.oninput=()=>{S.lift[i.dataset.l]=i.value;save();const p=plan().find(x=>x[0]==i.dataset.l);$("#L"+p[0]).textContent=p[3]})}
@@ -416,8 +453,6 @@ function srcHtml(){const N=[100,95,93,90,87,85,83,80,77,75,70,67];
  <li>NASM, Progressive overload explained (regola 2-for-2; +2–5% busto superiore, +5–10% gambe); protocollo clinico NCT03381976 (stessi intervalli); ACSM 2009: volume aumentabile gradualmente del 2,5–5%.</li>
  <li>Bell L. et al., Integrating Deloading into Strength and Physique Sports Training Programmes: A Delphi Consensus, Sports Med Open 2023;9:87: scarico = riduzione di volume e/o intensità di sforzo, tipicamente ~6 giorni ogni ~6 settimane. Bell et al., A Practical Approach to Deloading (2025): volume −25–45% (poche necessità di recupero), 40–60%, 60–90%; durata 5–7 giorni, ogni 4–8 settimane. Studi su sport di forza, non sull’arrampicata.</li>
  <li>López-Rivera &amp; González-Badillo, studi sui max hang (2012, 2019), riportati nell’articolo Frontiers in Sports and Active Living 2022 (10.3389/fspor.2022.862782): incrementi di forza delle dita tra ~5% e ~10% in 4–8 settimane.</li></ul>
- <h2 class="h2">Basi di partenza delle barre</h2>
- <p>Le barre di Risultati e la riga di priorità misurano l’avanzamento dalla base all’obiettivo: (risultato − base) ÷ (obiettivo − base), cioè la barra non parte da zero ma da un valore realistico di partenza. Di default le basi sono 0. «Imposta basi suggerite» le calcola come frazione dell’obiettivo (circa 65% per i test a carico, 75% per il box split, 20% per i test a ripetizioni e a tempo): sono stime mie, ricavate osservando le barre di un’app di test commerciale su pochi test, e vanno corrette con il tuo livello reale.</p>
  <h2 class="h2">Confronto tra test: fonti e limiti</h2><ul>
  <li>Intervallo tra i test (8 settimane): Lattice scrive di lasciare almeno 8 settimane tra due test per vedere un cambiamento reale e organizza i LatticePlan in blocchi di 8 settimane con un retest in mezzo (latticetraining.com/my-fingers). Fonti secondarie indicano 4–8 o 6–12 settimane. Per i test che non riguardano le dita (trazioni, rematore, push-up, flessibilità) non ho trovato una fonte specifica: l’intervallo è lo stesso per comodità.</li>
  <li>Soglie usate nell’Allenatore virtuale: 20mm ±6%, 2RM e rematore ±5%, repeaters ±10%, ripetizioni ±1 (le ultime quattro sono ipotesi). Per i test a carico la variazione è calcolata in % del peso corporeo, anche se i valori sono mostrati in kg; la riga Trazioni 1RM usa il 2RM come test di riferimento. Le modifiche applicate valgono fino alla fine del ciclo o al prossimo «Ricomincia dalla settimana 1».</li>
@@ -431,39 +466,40 @@ function bdHtml(){const N={a:"20mm 2 braccia",e:"Repeaters 60%",g:"Trazioni 2RM 
 function protoPage(){
  let h='<div class="top"><button class="small" id="bk2">Torna ad Allenamento</button><button class="small" id="prs">Ripristina predefiniti</button></div><p class="sub">Modifica serie, ripetizioni, percentuali, recuperi, incrementi e scarichi: la scheda Allenamento si ricalcola da sola. La % si riferisce alla colonna Base.</p><div class="scroll"><table><thead><tr><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>%</th><th>Base</th><th>Recupero</th><th>Incr. per passo</th><th>Scarico %</th></tr></thead><tbody>';
  for(const [id,n,b] of PROW){const q=S.proto[id];h+=`<tr><td>${n}</td><td><input class="pin" data-pp="${id}.s" value="${q.s}"></td><td>${id=="j"?"—":`<input class="pin" data-pp="${id}.r" value="${q.r}">`}</td><td><input class="pin" data-pp="${id}.p" value="${q.p}"></td><td>${b}</td><td><input class="pin" data-pp="${id}.t" value="${q.t}"></td><td><input class="pin" data-pp="${id}.u" value="${q.u}">${id=="j"?" rip.":" %"}</td><td><input class="pin" data-pp="${id}.d" value="${q.d}"></td></tr>`}
- const BUN={a:"% del peso",b:"% del peso",c:"% del peso",d:"secondi",e:"secondi",f:"secondi",g:"% del peso",h:"ripetizioni",i:"% del peso",j:"ripetizioni",k:"% altezza",l:"livello 0–4"};
- const bt='<h2 class="h2">Basi di partenza delle barre</h2><p class="sub">Valore da cui parte la barra in Risultati: avanzamento = (risultato − base) ÷ (obiettivo − base). Di default 0 (barra da zero); «Imposta basi suggerite» le calcola dall’obiettivo (vedi spiegazione in fondo).</p><div class="scroll"><table><thead><tr><th>Test</th><th>Base</th><th>Unità</th></tr></thead><tbody>'+TA().map(t=>`<tr><td>${t[2]}</td><td><input class="pin" data-bs="${t[0]}" value="${S.base[t[0]]}"></td><td>${BUN[t[0]]}</td></tr>`).join("")+'</tbody></table></div><div class="top" style="margin-top:12px"><button class="small" id="bsug">Imposta basi suggerite</button> <button class="small" id="rsb">Azzera le basi</button></div>';
- return h+`</tbody></table></div><div class="top" style="margin-top:12px"><label class="f">Serie in meno nello scarico <input class="pin" id="cds" value="${S.cyc.ds}"></label></div><p class="note">Incremento: % di carico aggiunta a ogni passo (sett. 3 = +1 passo; ciclo 2: sett. 1–2 = +1, sett. 3 = +2); per i push-up sono ripetizioni. Scarico: riduzione % del carico nelle settimane 4 e 8, oltre alle serie in meno.</p>`+bt+bdHtml()+srcHtml()}
+return h+`</tbody></table></div><div class="top" style="margin-top:12px"><label class="f">Serie in meno nello scarico <input class="pin" id="cds" value="${S.cyc.ds}"></label></div><p class="note">Incremento: % di carico aggiunta a ogni passo (sett. 3 = +1 passo; ciclo 2: sett. 1–2 = +1, sett. 3 = +2); per i push-up sono ripetizioni. Scarico: riduzione % del carico nelle settimane 4 e 8, oltre alle serie in meno.</p>`+bdHtml()+srcHtml()}
 function bindProto(){$("#bk2").onclick=()=>go("allen");
  $("#prs").onclick=()=>{S.proto=JSON.parse(JSON.stringify(DEFP));S.adj={};save();go("proto")};
  document.querySelectorAll("[data-pp]").forEach(i=>i.oninput=()=>{const [id,k]=i.dataset.pp.split(".");S.proto[id][k]=k=="t"?i.value:(num(i.value)??DEFP[id][k]);save()});
  $("#cds").oninput=e=>{S.cyc.ds=num(e.target.value)??1;save()};
- document.querySelectorAll("[data-bs]").forEach(i=>i.oninput=()=>{S.base[i.dataset.bs]=num(i.value)??DEFB[i.dataset.bs];save()});
- $("#rsb").onclick=()=>{S.base={...DEFB};save();go("proto")};
- $("#bsug").onclick=()=>{for(const t of T){const n=num(S.std[t[0]]);if(n!==null&&BR[t[3]]!==undefined)S.base[t[0]]=Math.round(n*BR[t[3]]*10)/10}save();go("proto")};
  document.querySelectorAll("[data-bd]").forEach(i=>i.oninput=()=>{S.bands[i.dataset.bd]=num(i.value)??DEFBD[i.dataset.bd];save()})}
+function basesHtml(){
+ const BUN={a:"% del peso",b:"% del peso",c:"% del peso",d:"secondi",e:"secondi",f:"secondi",g:"% del peso",h:"ripetizioni",i:"% del peso",j:"ripetizioni",k:"% altezza",l:"livello 0–4"};
+ const bt='<h2 class="h2">Basi di partenza</h2><p class="sub">Valore da cui parte la barra in Risultati: avanzamento = (risultato − base) ÷ (obiettivo − base). Di default 0 (barra da zero); «Imposta basi suggerite» le calcola dall’obiettivo. Le basi suggerite sono circa il 65% dell’obiettivo per i test a carico, 75% per il box split, 20% per ripetizioni e tempi: sono stime, da correggere sul tuo livello.</p><div class="scroll"><table><thead><tr><th>Test</th><th>Base</th><th>Unità</th></tr></thead><tbody>'+TA().map(t=>`<tr><td>${t[2]}</td><td><input class="pin" data-bs="${t[0]}" value="${S.base[t[0]]}"></td><td>${BUN[t[0]]}</td></tr>`).join("")+'</tbody></table></div><div class="top" style="margin-top:12px"><button class="small" id="bsug">Imposta basi suggerite</button> <button class="small" id="rsb">Azzera le basi</button></div>';
+  return bt}
 function stdp(){const P=S.prof,sel=(k,o)=>`<select data-pf="${k}">${o.map(v=>`<option value="${v}"${(P[k]||"")==v?" selected":""}>${v||"—"}</option>`).join("")}</select>`;
  let h=`<section class="card" style="padding:6px 16px 10px"><h2 class="h2" style="margin:10px 0 4px">Profilo</h2>
  <div class="frow"><span>Nome<small>facoltativo</small></span><input class="wide" data-pf="name" style="text-align:left" value="${P.name||""}"></div>
- <div class="frow"><span>Disciplina</span>${sel("disc",["","corda","boulder","entrambe"])}</div>
- <div class="frow"><span>Altezza (cm)<small>si propone nel Box split</small></span><input class="pin" data-pf="h" inputmode="decimal" value="${P.h||""}"></div></section>
+ <div class="frow"><span>Altezza (cm)<small>usata per il Box split</small></span><input class="pin" data-pf="h" inputmode="decimal" value="${P.h||""}"></div></section>
  <section class="card" style="padding:6px 16px 10px"><h2 class="h2" style="margin:10px 0 4px">Test che fai</h2>${T.map(t=>`<label class="frow"><span>${t[2]}<small>${DESC[t[0]][0]}</small></span><input type="checkbox" data-act="${t[0]}" style="width:auto;min-height:0"${S.act[t[0]]!==false?" checked":""}></label>`).join("")}</section>
- <section class="card" style="padding:6px 16px 10px"><h2 class="h2" style="margin:10px 0 4px">Obiettivi di riferimento</h2>
- <div class="frow"><span>Livello / grado<small>es. 6A, 7B, V4</small></span><input class="pin" id="lv" value="${S.lvl||""}"></div><p class="sub">Gli obiettivi dipendono da livello e disciplina. Inserisci quelli di una fonte che usi (un’app di test, una tabella pubblicata) o i tuoi obiettivi: valgono per tutte le date.</p>`;
+ <section class="card c-fz" style="padding:6px 16px 10px"><h2 class="h2" style="margin:10px 0 4px">Obiettivi di riferimento</h2>
+ <div class="frow"><span>Livello / grado<small>es. 6A, 7B, V4</small></span><input class="pin" id="lv" value="${S.lvl||""}"></div><p class="sub">Gli obiettivi dipendono dal livello. Inserisci quelli di una fonte che usi (un’app di test, una tabella pubblicata) o i tuoi obiettivi: valgono per tutte le date.</p>`;
  for(const t of TA())h+=`<div class="frow"><span>${t[2]}<small>${SUNIT[t[3]]}</small></span>${t[3]=="lvl"?`<select data-s="l">${LVL.map((n,i)=>`<option value="${i}"${num(S.std.l)==i?" selected":""}>${i} · ${n}</option>`).join("")}</select>`:`<input data-s="${t[0]}" inputmode="decimal" value="${S.std[t[0]]??""}">`}</div>`;
- return h+`</section><div class="top"><button class="small" id="pex">Esporta profilo</button><label class="btn small">Importa profilo<input type="file" id="pim" accept=".json" hidden></label><button class="small" id="exm">Carica profilo di esempio</button></div><p class="note">Il profilo contiene obiettivi, basi, protocolli e soglie (senza i tuoi test): puoi condividerlo con altre persone. Il profilo di esempio ha valori segnaposto, non obiettivi ufficiali.</p>
+ return h+`</section><section class="card" style="padding:6px 16px 14px">${basesHtml()}</section><div class="top"><button class="small" id="pex">Esporta profilo</button><label class="btn small">Importa profilo<input type="file" id="pim" accept=".json,.txt" hidden></label><button class="small" id="exm">Carica profilo di esempio</button></div><p class="note">Il profilo contiene obiettivi, basi, protocolli e soglie (senza i tuoi test): puoi condividerlo con altre persone. Il profilo di esempio contiene obiettivi di riferimento per il livello 6A donna.</p>
  `}
 function bindStd(){
  $("#lv").oninput=e=>{S.lvl=e.target.value;save()};
  document.querySelectorAll("[data-pf]").forEach(i=>i.oninput=()=>{S.prof[i.dataset.pf]=i.value;save();who()});
  document.querySelectorAll("[data-act]").forEach(i=>i.onchange=()=>{S.act[i.dataset.act]=i.checked;save();go("std")});
  document.querySelectorAll("[data-s]").forEach(i=>i.oninput=()=>{S.std[i.dataset.s]=i.value;save()});
+ document.querySelectorAll("[data-bs]").forEach(i=>i.oninput=()=>{S.base[i.dataset.bs]=num(i.value)??DEFB[i.dataset.bs];save()});
+ $("#rsb").onclick=()=>{S.base={...DEFB};save();go("std")};
+ $("#bsug").onclick=()=>{for(const t of T){const n=num(S.std[t[0]]);if(n!==null&&BR[t[3]]!==undefined)S.base[t[0]]=Math.round(n*BR[t[3]]*10)/10}save();go("std")};
  $("#pex").onclick=doExportProfile;$("#exm").onclick=loadExample;
  const rd=(el,fn)=>el.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{fn(JSON.parse(r.result))}catch(x){const m=$("#st");if(m)m.textContent="File non valido.";else el.parentNode.firstChild.textContent="File non valido"}};r.readAsText(f)};
  rd($("#pim"),p=>{if(p.tipo!="profilo-test-arrampicata")throw 0;importProfile(p);go("std");$("#pex").textContent="Profilo importato: esporta di nuovo"});}
 const PAGES={proto:["Protocolli",protoPage,bindProto],home:["Risultati",home,bindHome],storico:["Storico",storico,bindSto],test:["Test",testi,bindTest],allen:["Allenamento",allen,bindAllen],std:["Profilo",stdp,bindStd]};
-$("#nav").innerHTML=Object.keys(PAGES).filter(k=>k!="proto").map(k=>`<button data-p="${k}">${PAGES[k][0]}</button>`).join("");
-const who=()=>{$("#who").textContent=(S.prof.name||"").trim()||"Senza nome"};
+$("#nav").innerHTML=["home","test","allen","storico"].map(k=>`<button data-p="${k}">${PAGES[k][0]}</button>`).join("");
+const who=()=>{$("#who").textContent=pname()||"profilo";$("#who").classList.toggle("empty",!pname())};
 function go(p){who();page=p;expireAdj();navCol();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p==p));$("#view").innerHTML=PAGES[p][1]();if(PAGES[p][2])PAGES[p][2]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
 $("#who").onclick=()=>go("std");navCol();go("home");
