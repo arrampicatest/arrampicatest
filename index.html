@@ -162,16 +162,33 @@ nav button.on.wk-g,nav button.on.wk-r,nav button.on.wk-v{box-shadow:none}
 .ld{padding-right:120px}
 .blk .adj{position:absolute;right:34px;bottom:-5px;margin:0;gap:6px}
 .adj button{width:22px!important;height:22px!important;font-size:14px!important}
+.swr{position:relative;overflow:hidden}
+.swr .row{position:relative;background:#161616;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.swbg{position:absolute;inset:0;display:none;align-items:center;padding:0 24px}
+.bgl{background:#5b5bef;justify-content:flex-end}.bgr{background:#ff6978;justify-content:flex-start}
+.swr.drag[data-dir=l] .bgl,.swr.drag[data-dir=r] .bgr{display:flex}
+.swr:first-child .row{border-top:0}
+#view .row.off{opacity:1!important;background:#000;margin:0!important}.row.off>*:not(.dots){opacity:.4}
+.dots{position:absolute;top:10px;right:10px;display:flex;gap:4px;pointer-events:none}.dots i{display:block;width:8px;height:8px;border-radius:50%;background:#fff}
+.row .name{padding-right:84px}
+.swr.gone .row{opacity:.25}.undo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.undo button{background:#efefef;color:#000;border-color:#efefef;font-size:13px}
+.addrow{display:flex;justify-content:center;padding:16px 0 10px}.addrow button{width:68px;height:68px;padding:0;border-radius:50%;font-size:40px;font-weight:300;line-height:1;border:1.5px solid #fff;display:grid;place-items:center}
+.acts{gap:8px}.qb{width:34px;height:34px;padding:0!important;border-radius:50%;flex:none}
+.popov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.popov .wbox{background:#efefef;color:#000;border-radius:28px;padding:22px;max-width:480px;width:100%;max-height:90vh;overflow:auto;font-size:15px;line-height:1.45}
+.popov .wbox button.pclose{background:#000;color:#fff;border-color:#000;width:100%;margin-top:8px}
+.hl{margin:0 0 12px;padding-left:18px}.hl li{margin-bottom:8px}
+.addli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(0,0,0,.2)}.addli .small{width:auto;background:#000;color:#fff;border-color:#000}
 </style>
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 0.5</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 0.6</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
 <script>
-const CATS={fd:["Forza dita","#ff6978"],en:["Endurance avambraccio","#5b5bef"],fz:["Forza","#ffc229"],fx:["Flessibilità","#efefef"]};
+const CATS={fd:["Forza dita","#ff6978"],en:["Endurance","#5b5bef"],fz:["Forza","#ffc229"],fx:["Flessibilità","#efefef"]};
 const T=[
 ["a","fd","20mm – 2 braccia, mezzo-crimp (7 s)","tot","carico totale (kg)"],
 ["b","fd","10mm – 2 braccia, mezzo-crimp (7 s)","tot","carico totale (kg)"],
@@ -361,7 +378,7 @@ function bindSto(){if($("#bkx"))$("#bkx").onclick=()=>{S.bkDis=bkSig();save();go
  const rd=(el,fn)=>el.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{fn(JSON.parse(r.result))}catch(x){const m=$("#st");if(m)m.textContent="File non valido.";else el.parentNode.firstChild.textContent="File non valido"}};r.readAsText(f)};
  rd($("#im"),p=>{if(!Array.isArray(p.tests))throw 0;S=Object.assign(S,p);normS();save();go("storico");$("#st").textContent="Backup importato."});
  document.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const [id,v,st,lt]=b.dataset.ap.split("|");
-  if((weeksSince()||0)>8){$("#cmsg").textContent="Il ciclo di 8 settimane è concluso: premi prima «Ricomincia dalla settimana 1» (scheda Allenamento), poi applica la modifica.";return}
+  if((weeksSince()||0)>8){$("#cmsg").textContent="Il ciclo di 8 settimane è concluso: premi prima «Ricomincia ciclo» (scheda Allenamento), poi applica la modifica.";return}
   applyAdj(id,v,+st,lt);go("storico")});
  document.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{revertAdj(b.dataset.un,"annullata");save();go("storico")})}
 function adjInfo(){const k=Object.keys(S.adj);return k.length?`<p class="sub gold">Modifiche attive (fino a fine ciclo o al prossimo «Ricomincia»): ${k.map(id=>T.find(z=>z[0]==id)[2]+" – "+(S.adj[id].kind=="stall"?"stallo, passo "+S.adj[id].step:"cautela")).join(", ")}. Dettagli in Storico.</p>`:""}
@@ -377,7 +394,10 @@ const cycStart=()=>S.cycStart||lastTest();
 function weeksSince(){const d=cycStart();return d?Math.floor((today0()-day0(d))/6048e5)+1:null}
 function curW(){const n=weeksSince();return n===null?1:Math.min(Math.max(n,1),8)}
 function navCol(){const b=document.querySelector("nav button[data-p=allen]");if(!b)return;const k=wk(curW()).k;b.classList.remove("wk-g","wk-r","wk-v");b.classList.add(k<2?"wk-g":k==2?"wk-r":"wk-v")}
-function plan(w=selW||curW()){return plan0(w).filter(p=>S.act[p[0]]!==false)}
+const WKRULE=(id,w)=>id=="g"?[3,7].includes(w):id=="h"?![3,7].includes(w):true;
+function exVis(id,w){if(S.act[id]===false||(S.rm&&S.rm[id]))return false;const e=S.xs&&S.xs[id];if(e&&e.c===(cycStart()||"")&&w<e.w)return false;return WKRULE(id,w)}
+function planFull(w){return plan0(w).filter(p=>S.act[p[0]]!==false&&!(S.rm&&S.rm[p[0]]))}
+function plan(w=selW||curW()){return plan0(w).filter(p=>exVis(p[0],w))}
 function plan0(w=selW||curW()){const W=wk(w),Q=S.proto,ds=W.deload?S.cyc.ds:0;
  const ex=id=>{const c=cycStart()||"",n=((S.adjx||{})[id]||[]).filter(e=>e.c===c&&e.w<=w).reduce((a,e)=>a+e.d,0),sg=Math.sign(n),m=Math.abs(n);return{st:sg*Math.ceil(m/2),se:sg*Math.floor(m/2)}};
  const ld=(id,raw)=>{const q=Q[id];return r5(raw*((W.deload?1-q.d/100+(W.c==2?q.u/100:0):1+W.step*q.u/100)+ex(id).st*q.u/100))};
@@ -398,15 +418,15 @@ function farId(){let b=null,m=Infinity;for(const p of plan()){const t=T.find(z=>
 function cycUI(w){const W=wk(w),c=S.cyc,d=cycStart(),n=weeksSince();
  let h='<div class="pills">'+[1,2,3,4,5,6,7,8].map(i=>`<button class="pill${i==w?" on":""}" data-w="${i}">${i}</button>`).join("")+"</div>";
  h+=`<p class="sub"><b>Settimana ${w} di 8</b> · ciclo ${W.c} · ${W.name} ${W.deload?`(−${c.ds} serie e carichi ridotti per esercizio${W.c==2?"; +1 passo rispetto allo scarico del ciclo 1":""})`:W.step?`(+${W.step} ${W.step==1?"passo":"passi"} di incremento, ogni esercizio con la sua %)`:"(carichi del test)"}.`;
- if(d)h+=` Ciclo partito il ${dfmt(d)}${n>8?" · ciclo concluso: nuovo test e ricomincia dalla settimana 1.":" · oggi sei alla settimana "+Math.max(n,1)+"."}`;
- return h+'</p><div class="top acts"><button id="rst" class="small">Ricomincia dalla settimana 1</button><button id="jpg" class="small" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'}
+ if(d)h+=` Ciclo partito il ${dfmt(d)}${n>8?" · ciclo concluso: nuovo test e ricomincia il ciclo.":" · oggi sei alla settimana "+Math.max(n,1)+"."}`;
+ return h+'</p><div class="top acts"><button id="rst" class="small">Ricomincia ciclo</button><button id="hlp" class="small qb" aria-label="Spiegazione">?</button><button id="jpg" class="small" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'}
 function allen(){const w=selW||curW(),F=farId();
- let h=''+cycUI(w)+adjInfo()+'<p class="sub">Se l’esercizio è troppo facile premi +, se è troppo difficile premi −, premi = per tornare al carico raccomandato.</p>'+'<section class="card">';
+ let h=''+cycUI(w)+adjInfo()+'<section class="card">';
  const play=k=>`<button class="pl" data-play="${k}" aria-label="Apri il timer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>`,
-  adj=k=>`<span class="adj"><button data-adj="${k}" data-d="-1" aria-label="Troppo difficile">−</button><button data-adj="${k}" data-d="1" aria-label="Troppo facile">+</button>${((S.adjx||{})[k]||[]).length?`<button data-adj="${k}" data-d="0" aria-label="Valori iniziali">=</button>`:""}</span>`;
+  adj=k=>`<span class="adj">${((S.adjx||{})[k]||[]).length?`<button data-adj="${k}" data-d="0" aria-label="Valori iniziali">=</button>`:""}<button data-adj="${k}" data-d="-1" aria-label="Troppo difficile">−</button><button data-adj="${k}" data-d="1" aria-label="Troppo facile">+</button></span>`;
  for(const p of plan(w)){const t=T.find(x=>x[0]==p[0]),far=F&&F.id==p[0];
-  h+=`<div class="row${far?" far":""}${offList().includes(p[0])?" off":""}" data-ex="${p[0]}"><div class="blk"><div class="name"><span style="display:inline-block;height:12px;width:6px;border-radius:3px;margin-right:8px;background:${CATS[t[1]][1]}"></span><b>${p[1]}</b></div><div class="mut" style="font-size:13px">${p[2]}</div><div class="ld"><span class="load" id="L${p[0]}">${p[3]}</span>${adj(p[0])}</div>${p[4]?`<input class="lf" data-l="${p[0]}" inputmode="decimal" placeholder="1RM lift misurato (kg)" value="${S.lift[p[0]]||""}">`:""}${play(p[0]+".0")}</div>${p[5]?`<div class="blk" style="margin-top:10px"><div class="mut" style="font-size:13px">${p[5][0]}</div><div class="ld"><span class="load">${p[5][1]}</span>${adj(p[0]=="a"?"a2":"h2")}</div>${play(p[0]+".1")}</div>`:""}${far?`<div class="ok dn">Priorità: avanzamento ${Math.round(F.r*100)}% verso l’obiettivo (dalla base di partenza)</div>`:""}</div>`}
- return h+'</section><p><button id="pg" class="small">Protocolli e fonti</button></p>'}
+  h+=`<div class="swr"><div class="swbg bgl"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="swbg bgr"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div><div class="row${far?" far":""}${offList().includes(p[0])?" off":""}" data-ex="${p[0]}"><div class="dots" id="dt${p[0]}">${dotsHtml(p[0],w)}</div><div class="blk"><div class="name"><span style="display:inline-block;height:12px;width:6px;border-radius:3px;margin-right:8px;background:${CATS[t[1]][1]}"></span><b>${p[1]}</b></div><div class="mut" style="font-size:13px">${p[2]}</div><div class="ld"><span class="load" id="L${p[0]}">${p[3]}</span>${adj(p[0])}</div>${p[4]?`<input class="lf" data-l="${p[0]}" inputmode="decimal" placeholder="1RM lift misurato (kg)" value="${S.lift[p[0]]||""}">`:""}${play(p[0]+".0")}</div>${p[5]?`<div class="blk" style="margin-top:10px"><div class="mut" style="font-size:13px">${p[5][0]}</div><div class="ld"><span class="load">${p[5][1]}</span>${adj(p[0]=="a"?"a2":"h2")}</div>${play(p[0]+".1")}</div>`:""}${far?`<div class="ok dn">Priorità: avanzamento ${Math.round(F.r*100)}% verso l’obiettivo (dalla base di partenza)</div>`:""}</div></div>`}
+ return h+'<div class="addrow"><button id="addx" aria-label="Aggiungi esercizio">+</button></div></section><p><button id="pg" class="small">Protocolli e fonti</button></p>'}
 function exportJpg(){
  const W=1080,P=56,F='Outfit,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif',items=plan(),W8=selW||curW(),FA=farId(),m=document.createElement("canvas").getContext("2d");
  const wrap=(txt,maxW,font)=>{m.font=font;const o=[];let l="";for(const w of String(txt).split(" ")){const t=l?l+" "+w:w;if(m.measureText(t).width>maxW&&l){o.push(l);l=w}else l=t}o.push(l);return o};
@@ -437,7 +457,7 @@ function pdfFromJpeg(bytes,w,h){const enc=new TextEncoder(),parts=[],off=[];let 
  const xo=len;add("xref\n0 6\n0000000000 65535 f \n");for(let i=1;i<=5;i++)add(String(off[i]).padStart(10,"0")+" 00000 n \n");
  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);return new Blob(parts,{type:"application/pdf"})}
 function exportPdf(){
- const w0=selW||curW(),c=w0>4?2:1,b=(c-1)*4,ws=[b+1,b+2,b+3,b+4],pl=ws.map(w=>plan(w)),K=3,PW=595*K,PH=842*K,F="Arial,Helvetica,sans-serif";
+ const w0=selW||curW(),c=w0>4?2:1,b=(c-1)*4,ws=[b+1,b+2,b+3,b+4],pl=ws.map(w=>planFull(w)),K=3,PW=595*K,PH=842*K,F="Arial,Helvetica,sans-serif";
  const cv=document.createElement("canvas");cv.width=PW;cv.height=PH;const x=cv.getContext("2d");
  const X0=30,CW=[151,96,96,96,96],TW=535,TOP=92,BOT=820,SR=/\d+×[\d–]+(?: \([^)]*\))*(?: · )?/;
  const xs=[X0];CW.forEach(v=>xs.push(xs[xs.length-1]+v));
@@ -450,7 +470,7 @@ function exportPdf(){
  const groups=DEF.map(([name,col,ids])=>{const rows=[];
   pl[0].forEach((p,i)=>{if(!ids.includes(p[0]))return;
    for(let o=0;o<(p[5]?2:1);o++){const g=q=>o?{pr:q[i][5][0],ld:q[i][5][1]}:{pr:q[i][2],ld:q[i][3]};
-    rows.push({name:o?null:p[1],base:g(pl[0]).pr.replace(SR,""),cells:pl.map(q=>{const r=g(q);return[(r.pr.match(/\d+×[\d–]+/)||[""])[0],r.ld]})})}});
+    rows.push({name:o?null:p[1],base:g(pl[0]).pr.replace(SR,""),cells:pl.map((q,k)=>{if(!exVis(q[i][0],ws[k]))return["–",""];const r=g(q);return[(r.pr.match(/\d+×[\d–]+/)||[""])[0],r.ld]})})}});
   return{name,col,rows}}).filter(g=>g.rows.length);
  let f=1,lay,end;
  for(;;f-=.05){let y=TOP+20;lay=groups.map(g=>{const top=y;y+=18*f;
@@ -474,9 +494,9 @@ function exportPdf(){
  cv.toBlob(bl=>{const fr=new FileReader();fr.onload=()=>{const pb=pdfFromJpeg(new Uint8Array(fr.result),PW,PH),a=document.createElement("a");a.href=URL.createObjectURL(pb);a.download="allenamento-"+pslug()+"ciclo"+c+"-"+new Date().toISOString().slice(0,10)+".pdf";a.click()};fr.readAsArrayBuffer(bl)},"image/jpeg",.92)}
 function offList(){const d=isoD(new Date());if(!S.off||S.off.d!==d){S.off={d,ids:[]};save()}return S.off.ids}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&page=="allen")go("allen")});
-function bindAllen(){document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.adj,d=+b.dataset.d,w=selW||curW();S.adjx=S.adjx||{};
+function bindAllen(){bindSwipe();$("#hlp").onclick=helpPop;$("#addx").onclick=addPop;document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.adj,d=+b.dataset.d,w=selW||curW();S.adjx=S.adjx||{};
   if(d===0)S.adjx[k]=[];else(S.adjx[k]=S.adjx[k]||[]).push({w,d,c:cycStart()||""});save();go("allen");
-  const sb=document.querySelector('[data-adj="'+k+'"][data-d="'+d+'"]'),rw=document.querySelector('[data-ex="'+k.replace(/2$/,"")+'"]'),c=d>0?"u":d<0?"d":"e";if(sb)sb.classList.add("fx"+c);if(rw)rw.classList.add("rw"+c)});document.querySelectorAll("[data-ex]").forEach(r=>r.onclick=ev=>{if(ev.target.closest("input,button"))return;const l=offList(),i=l.indexOf(r.dataset.ex);i<0?l.push(r.dataset.ex):l.splice(i,1);save();r.classList.toggle("off",i<0)});$("#jpg").onclick=()=>{exportJpg();setTimeout(exportPdf,600)};$("#pg").onclick=()=>go("proto");
+  const sb=document.querySelector('[data-adj="'+k+'"][data-d="'+d+'"]'),rw=document.querySelector('[data-ex="'+k.replace(/2$/,"")+'"]'),c=d>0?"u":d<0?"d":"e";if(sb)sb.classList.add("fx"+c);if(rw)rw.classList.add("rw"+c)});document.querySelectorAll("[data-ex]").forEach(r=>r.onclick=ev=>{if(r._sw||ev.target.closest("input,button"))return;const l=offList(),i=l.indexOf(r.dataset.ex);i<0?l.push(r.dataset.ex):l.splice(i,1);save();r.classList.toggle("off",i<0)});$("#jpg").onclick=()=>{exportJpg();setTimeout(exportPdf,600)};$("#pg").onclick=()=>go("proto");
  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{selW=+b.dataset.w;go("allen")});
  let arm=false;$("#rst").onclick=()=>{if(!arm){arm=true;$("#rst").textContent="Conferma: riparti da oggi";return}S.cycStart=isoD(new Date());selW=null;save();go("allen")};
  document.querySelectorAll("[data-l]").forEach(i=>i.oninput=()=>{S.lift[i.dataset.l]=i.value;save();const p=plan().find(x=>x[0]==i.dataset.l);$("#L"+p[0]).textContent=p[3]})}
@@ -516,7 +536,7 @@ function srcHtml(){const N=[100,95,93,90,87,85,83,80,77,75,70,67];
  <li>López-Rivera &amp; González-Badillo, studi sui max hang (2012, 2019), riportati nell’articolo Frontiers in Sports and Active Living 2022 (10.3389/fspor.2022.862782): incrementi di forza delle dita tra ~5% e ~10% in 4–8 settimane.</li></ul>
  <h2 class="h2">Confronto tra test: fonti e limiti</h2><ul>
  <li>Intervallo tra i test (8 settimane): Lattice scrive di lasciare almeno 8 settimane tra due test per vedere un cambiamento reale e organizza i LatticePlan in blocchi di 8 settimane con un retest in mezzo (latticetraining.com/my-fingers). Fonti secondarie indicano 4–8 o 6–12 settimane. Per i test che non riguardano le dita (trazioni, rematore, push-up, flessibilità) non ho trovato una fonte specifica: l’intervallo è lo stesso per comodità.</li>
- <li>Soglie usate nell’Allenatore virtuale: 20mm ±6%, 2RM e rematore ±5%, repeaters ±10%, ripetizioni ±1 (le ultime quattro sono ipotesi). Per i test a carico la variazione è calcolata in % del peso corporeo, anche se i valori sono mostrati in kg; la riga Trazioni 1RM usa il 2RM come test di riferimento. Le modifiche applicate valgono fino alla fine del ciclo o al prossimo «Ricomincia dalla settimana 1».</li>
+ <li>Soglie usate nell’Allenatore virtuale: 20mm ±6%, 2RM e rematore ±5%, repeaters ±10%, ripetizioni ±1 (le ultime quattro sono ipotesi). Per i test a carico la variazione è calcolata in % del peso corporeo, anche se i valori sono mostrati in kg; la riga Trazioni 1RM usa il 2RM come test di riferimento. Le modifiche applicate valgono fino alla fine del ciclo o al prossimo «Ricomincia ciclo».</li>
  <li>Soglie di rumore: test half-crimp con ICC 0,96 e CV sotto il 6% (Appl Sci 2025, 15:7161); errore tipico 5,5% e CV 6,8% in un test di forza delle dita, riportati da Fryer et al. 2020; revisione sistematica sull’affidabilità dei test di forza delle dita (Frontiers Sports Act Living 2025). Le soglie per 2RM, rematore, repeaters e ripetizioni sono ipotesi mie.</li>
  <li>Meeusen et al. 2013 (ECSS/ACSM): un calo di prestazione può essere sovraccarico funzionale (si recupera in giorni–settimane) o non funzionale (settimane–mesi): da qui il “un solo test non basta” e il mini-test.</li>
  <li>Periodizzazione: lunghi periodi di carico senza variazione possono portare a stagnazione (mini-review PMC6351492); da qui le proposte di variare una sola cosa per volta (serie, poi zona di ripetizioni/intensità). Le sostituzioni specifiche per ogni esercizio sono scelte mie.</li>
@@ -536,7 +556,7 @@ function bindProto(){$("#bk2").onclick=()=>go("allen");
  document.querySelectorAll("[data-bd]").forEach(i=>i.oninput=()=>{S.bands[i.dataset.bd]=num(i.value)??DEFBD[i.dataset.bd];save()})}
 function basesHtml(){
  const BUN={a:"% del peso",b:"% del peso",c:"% del peso",d:"secondi",e:"secondi",f:"secondi",g:"% del peso",h:"ripetizioni",i:"% del peso",j:"ripetizioni",k:"% altezza",l:"livello 0–4"};
- const bt='<h2 class="h2">Basi di partenza</h2><p class="sub">Valore da cui parte la barra in Risultati: avanzamento = (risultato − base) ÷ (obiettivo − base). Di default 0 (barra da zero); «Imposta basi suggerite» le calcola dall’obiettivo. Le basi suggerite sono circa il 65% dell’obiettivo per i test a carico, 75% per il box split, 20% per ripetizioni e tempi: sono stime, da correggere sul tuo livello.</p>'+TA().map(t=>`<div class="frow"><span>${t[2]}<small>${BUN[t[0]]}</small></span><input class="pin" inputmode="decimal" data-bs="${t[0]}" value="${S.base[t[0]]}"></div>`).join("")+'<div class="top" style="margin-top:12px"><button class="small" id="bsug">Imposta basi suggerite</button> <button class="small" id="rsb">Azzera le basi</button></div>';
+ const bt='<h2 class="h2">Basi di partenza</h2><p class="sub">Valore da cui parte la barra in Risultati: avanzamento = (risultato − base) ÷ (obiettivo − base). Di default 0 (barra da zero); «Imposta basi suggerite» le calcola dall’obiettivo. Le basi suggerite sono circa il 65% dell’obiettivo per i test a carico, 75% per il box split, 20% per ripetizioni e tempi: sono stime, da correggere sul tuo livello.</p>'+TA().map(t=>`<div class="frow"><span>${t[2]}<small>${BUN[t[0]]}</small></span><input class="pin" inputmode="decimal" data-bs="${t[0]}" value="${S.base[t[0]]}"></div>`).join("")+'<div class="top" style="margin-top:12px"><button class="small" id="bsug">Imposta basi suggerite</button> <button class="small" id="bold">Dal risultato più vecchio</button> <button class="small" id="rsb">Azzera le basi</button></div>';
   return bt}
 function stdp(){const P=S.prof,sel=(k,o)=>`<select data-pf="${k}">${o.map(v=>`<option value="${v}"${(P[k]||"")==v?" selected":""}>${v||"—"}</option>`).join("")}</select>`;
  let h=`<section class="card" style="padding:6px 16px 10px"><h2 class="h2" style="margin:10px 0 4px">Profilo</h2>
@@ -556,6 +576,7 @@ function bindStd(){
  document.querySelectorAll("[data-bs]").forEach(i=>i.oninput=()=>{S.base[i.dataset.bs]=num(i.value)??DEFB[i.dataset.bs];save()});
  $("#rsb").onclick=()=>{S.base={...DEFB};save();go("std")};
  $("#bsug").onclick=()=>{for(const t of T){const n=num(S.std[t[0]]);if(n!==null&&BR[t[3]]!==undefined)S.base[t[0]]=Math.round(n*BR[t[3]]*10)/10}save();go("std")};
+ $("#bold").onclick=()=>{for(const t of TA()){const e=sorted().find(x=>val(x,t)!==null);if(e)S.base[t[0]]=Math.round(val(e,t)*10)/10}save();go("std")};
  $("#pex").onclick=doExportProfile;$("#exm").onclick=loadExample;
  const rd=(el,fn)=>el.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{fn(JSON.parse(r.result))}catch(x){const m=$("#st");if(m)m.textContent="File non valido.";else el.parentNode.firstChild.textContent="File non valido"}};r.readAsText(f)};
  rd($("#pim"),p=>{if(p.tipo!="profilo-test-arrampicata")throw 0;importProfile(p);go("std");$("#pex").textContent="Profilo importato: esporta di nuovo"});}
@@ -565,7 +586,30 @@ $("#nav").insertAdjacentHTML("beforeend",'<button id="cron" class="round" aria-l
 const who=()=>{$("#who").textContent=pname()||"profilo";$("#who").classList.toggle("empty",!pname())};
 function go(p){who();page=p;expireAdj();navCol();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p==p));$("#view").innerHTML=PAGES[p][1]();if(PAGES[p][2])PAGES[p][2]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
-$("#who").onclick=()=>go("std");const hasProfile=()=>!!(pname()||num(S.prof.h)!==null);
+$("#who").onclick=()=>go("std");
+// ---- Allenamento: spunte, rimozioni, aiuto ----
+const doneCount=(id,w)=>(S.diary||[]).filter(e=>e.ex==id&&e.w==w&&e.c===(cycStart()||"")).length;
+const dotsHtml=(id,w)=>"<i></i>".repeat(Math.min(7,doneCount(id,w)));
+function popup(html){closePop();const d=document.createElement("div");d.className="popov";d.id="pop";d.innerHTML='<div class="wbox">'+html+'<button class="pclose">Chiudi</button></div>';d.onclick=e=>{if(e.target===d||e.target.classList.contains("pclose"))closePop()};document.body.appendChild(d)}
+const closePop=()=>{const d=document.getElementById("pop");if(d)d.remove()};
+function helpPop(){popup('<h3 style="margin:0 0 10px;font-size:20px">Come usare la scheda</h3><ul class="hl"><li><b>Tocca una riga</b> per spegnerla o riaccenderla. Si riaccende da sola ogni giorno.</li><li><b>Scorri a sinistra</b> per segnare l’esercizio come fatto: compare un pallino in alto a destra, fino a 7 a settimana. Ogni spunta viene salvata nel diario con data e carico.</li><li><b>Scorri a destra</b> per eliminare l’esercizio dal ciclo e dalle settimane future. Hai 5 secondi per annullare.</li><li><b>+ e −:</b> se l’esercizio è troppo facile premi +, se è troppo difficile premi −. Il + aggiunge prima un passo di carico, poi una serie, e vale fino a fine ciclo. Premi = per tornare al carico raccomandato.</li><li><b>Play:</b> apre il timer dell’esercizio.</li><li><b>+ in fondo alla lista:</b> aggiunge un esercizio dalla settimana corrente in poi.</li></ul>')}
+function addPop(){const w=selW||curW(),rows=plan0(w).filter(p=>S.rm&&S.rm[p[0]]);
+ popup('<h3 style="margin:0 0 10px;font-size:20px">Aggiungi esercizio</h3>'+(rows.length?'<p>Esercizi standard rimossi. Li aggiungo dalla settimana '+w+' in poi.</p>'+rows.map(p=>'<div class="addli"><span>'+p[1]+'</span><button class="small" data-readd="'+p[0]+'">Aggiungi</button></div>').join(""):'<p>Tutti gli esercizi standard sono già nella lista. Qui comparirà la libreria con altri esercizi.</p>'));
+ document.querySelectorAll("[data-readd]").forEach(b=>b.onclick=()=>{const id=b.dataset.readd;delete S.rm[id];(S.xs=S.xs||{})[id]={w,c:cycStart()||""};save();closePop();go("allen")})}
+function markDone(id){const w=selW||curW();if(doneCount(id,w)>=7)return;const p=plan(w).find(x=>x[0]==id);if(!p)return;
+ (S.diary=S.diary||[]).push({t:new Date().toISOString(),d:isoD(new Date()),ex:id,n:p[1],l:p[3]+(p[5]?" / "+p[5][1]:""),w,c:cycStart()||""});save();const d=document.getElementById("dt"+id);if(d)d.innerHTML=dotsHtml(id,w)}
+function removeEx(id,wp){S.rm=S.rm||{};S.rm[id]=true;if(S.xs)delete S.xs[id];save();wp.classList.add("gone");const u=document.createElement("div");u.className="undo";u.innerHTML='<button class="small">Annulla</button>';wp.appendChild(u);
+ const tm=setTimeout(()=>wp.remove(),5000);u.firstChild.onclick=ev=>{ev.stopPropagation();clearTimeout(tm);delete S.rm[id];save();go("allen")}}
+function bindSwipe(){document.querySelectorAll(".swr").forEach(wp=>{const r=wp.querySelector(".row"),id=r.dataset.ex;let x0=0,y0=0,dx=0,on=false,lock=null;
+ const rel=()=>{if(!on)return;on=false;if(lock!=="h")return;const commit=Math.abs(dx)>=90,left=dx<0;
+  r.style.transition="transform .28s ease";r.style.transform="";setTimeout(()=>{wp.classList.remove("drag");r.style.transition=""},300);setTimeout(()=>{r._sw=false},80);
+  if(commit)left?markDone(id):removeEx(id,wp);dx=0;lock=null};
+ r.addEventListener("pointerdown",e=>{if(e.target.closest("input,button,select"))return;x0=e.clientX;y0=e.clientY;dx=0;on=true;lock=null});
+ r.addEventListener("pointermove",e=>{if(!on)return;const ax=e.clientX-x0,ay=e.clientY-y0;
+  if(lock===null){if(Math.abs(ax)>10&&Math.abs(ax)>Math.abs(ay)*1.4){lock="h";r._sw=true;try{r.setPointerCapture(e.pointerId)}catch(_){}wp.classList.add("drag")}else if(Math.abs(ay)>10){lock="v";on=false}}
+  if(lock==="h"){dx=Math.max(-150,Math.min(150,ax));r.style.transition="none";r.style.transform="translateX("+dx+"px)";wp.dataset.dir=dx<0?"l":"r"}});
+ r.addEventListener("pointerup",rel);r.addEventListener("pointercancel",rel)})}
+const hasProfile=()=>!!(pname()||num(S.prof.h)!==null);
 const WEL="Ciao, questo è un calcolatore per l'allenamento a secco/riscaldamento nell'arrampicata. Inserisci il tuo nome (se vuoi) e altezza, scegli quali test standard esegui ciclicamente, e potrai vedere il tuo storico e il calcolo automatico di protocolli, carichi e scarichi per gli esercizi collegati ai tuoi test, in cicli di 8 settimane. Se inserisci anche un punto di partenza e un obiettivo a cui arrivare per ogni parametro, la scheda Risultati ti mostrerà sempre a che punto dell'allenamento sei. Questo strumento usa un misto di fonti accreditate online, la scala Brzycki per i carichi e i suggerimenti del maestro Paolo, ma tutto è modificabile se non ti fidi. Non salva niente online e resta tutto sul tuo dispositivo. Per controllare e modificare i dati vai in Allenamento>Protocolli e fonti. Non è magia, ma almeno fa i calcoli noiosi per te! Divertiti.";
 function welcome(){if(hasProfile()||S.welcomed)return;const d=document.createElement("div");d.id="wel";d.innerHTML='<div class="wbox"><p>'+WEL+'</p><button id="welok">Inizia</button></div>';document.body.appendChild(d);document.getElementById("welok").onclick=()=>{S.welcomed=true;save();d.remove();go("std")}}
 {const o=PAGES.proto[1];PAGES.proto[1]=()=>o()+'<p class="note foot">Progettato per gli amici di cadute da MG Posani – <a href="https://www.mgposani.it" target="_blank" rel="noopener">mgposani.it</a></p>'}
