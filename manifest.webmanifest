@@ -1,6 +1,6 @@
 {
- "name": "ArrampicaTest Timer",
- "short_name": "ArrampicaTest Timer",
+ "name": "Arrampicatest",
+ "short_name": "Arrampicatest",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
