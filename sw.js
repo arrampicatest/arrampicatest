@@ -1,4 +1,4 @@
-const C='atimer-v32',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/outfit-400.woff2','fonts/outfit-500.woff2','fonts/outfit-600.woff2','fonts/outfit-800.woff2'];
+const C='atimer-v58',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/outfit-400.woff2','fonts/outfit-500.woff2','fonts/outfit-600.woff2','fonts/outfit-800.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('atimer-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // prima la rete (così gli aggiornamenti arrivano), poi la copia salvata
