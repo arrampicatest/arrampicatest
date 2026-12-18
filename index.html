@@ -132,13 +132,14 @@ nav button.on.wk-g,nav button.on.wk-r,nav button.on.wk-v{box-shadow:none}
 #tm.prep{background:var(--pri);color:var(--onpri)}#tm.work{background:var(--fd);color:#000}#tm.rest{background:var(--en);color:var(--ten)}#tm.end{background:var(--fz);color:#000}
 #tm button{color:inherit}#tx,#tplay{border:0;background:none;padding:0}#tx{align-self:flex-end}
 #ttl{font-weight:600;font-size:18px}#tset{font-size:24px;font-weight:600}#tph{font-size:clamp(28px,8vw,44px);font-weight:800}
-#tnum{font-size:min(48vw,32vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#tnum{font-size:calc(min(48vw,32vh) + 12px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #tunit{font-size:18px;font-weight:600}#tstop{border-color:currentColor;margin:8px auto;display:block;font-size:16px}
 #tform{width:100%;max-width:420px;text-align:left}#tform label{display:block;font-weight:600;margin-bottom:10px}
 #tform input,#tform select{display:block;width:100%;margin-top:4px;background:#fff;color:#000;border:0;border-radius:14px;padding:12px;font-size:18px}
 #tm #fsave{display:block;width:100%;background:#000;color:#fff;border-color:#000}#fmsg{font-weight:600;min-height:20px}
 #tm.end>div:nth-of-type(3){display:none}
-#tinfo{font-size:20px;font-weight:600;max-width:460px;margin:8px auto}
+#tinfo{font-size:20px;font-weight:600;max-width:460px;margin:8px auto;min-height:2.6em;line-height:1.3}
+#tm #tunit[hidden]{display:block!important;visibility:hidden}#tm #th[hidden]{display:flex!important;visibility:hidden}
 #th{display:flex;gap:10px;justify-content:center}#th span{border:1.5px solid currentColor;border-radius:999px;padding:6px 20px;opacity:.4}#th span.on{opacity:1;background:#000;color:#fff}
 #tdone{display:block;margin:8px auto;font-size:22px;padding:16px 36px;border-color:currentColor}
 .ver{font-size:10px;font-weight:500;color:var(--mut);margin-left:4px;vertical-align:baseline}
@@ -152,6 +153,7 @@ nav button.on.wk-g,nav button.on.wk-r,nav button.on.wk-v{box-shadow:none}
 .adj{display:inline-flex;align-items:center;gap:4px}.adj button{width:32px;height:28px;padding:0;font-size:18px;line-height:1;border-radius:10px}.amsg{font-size:13px;color:var(--mut);margin-left:4px}
 #wel{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}
 .wbox{background:#efefef;color:#000;border-radius:28px;padding:22px;max-width:480px;max-height:92vh;overflow:auto;font-size:16px;line-height:1.5}.wbox p{margin:0 0 16px}.wbox button{background:#000;color:#fff;border-color:#000;width:100%}.wbox button.wsec{background:transparent;color:#000;margin-top:8px}.wdots{display:flex;gap:8px;justify-content:center;margin:0 0 14px}.wdots i{width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.2)}.wdots i.on{background:#000}.hint{font-weight:600;margin:6px 0 4px}.pp .ppf{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;font-size:13px;color:#444}.pp input,.pp select{width:100%;height:46px;border:1px solid rgba(0,0,0,.3);border-radius:10px;background:#fff;color:#000;padding:0 10px;font-size:16px}.pp input[type=date]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;max-width:100%;text-align:left;line-height:44px}.pp input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}.pp input,.pp select{box-sizing:border-box;min-width:0}.pp .ppf{min-width:0}.kpi3{display:flex;gap:8px;margin:10px 0 2px}.kpi3 div{flex:1;background:rgba(128,128,128,.14);border-radius:10px;padding:6px 8px;min-width:0}.kpi3 b{display:block;font-size:17px}.kpi3 span{font-size:11px;opacity:.7}.dr[data-cx]{cursor:pointer}.pp .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pp #psv{width:100%;margin-top:14px;background:#000;color:#fff;height:46px}
+#tm.prep,#tm.work,#tm.rest{justify-content:flex-start}#tm.prep>div:nth-of-type(1),#tm.work>div:nth-of-type(1),#tm.rest>div:nth-of-type(1){margin-top:6vh}#tm.prep>div:nth-of-type(2),#tm.work>div:nth-of-type(2),#tm.rest>div:nth-of-type(2){margin-top:4vh}#tm.prep>div:nth-of-type(3),#tm.work>div:nth-of-type(3),#tm.rest>div:nth-of-type(3){margin-top:auto}
 #tm.hasform #tnum{font-size:min(20vw,12vh)}
 #cs{position:fixed;inset:0;z-index:60;background:#efefef;color:#000;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 #cs[hidden]{display:none!important}#cs button{color:#000}
@@ -277,7 +279,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.5.1</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.5.2</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -312,7 +314,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:" s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4 (4 = obiettivo)",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.5.1";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.5.2";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
