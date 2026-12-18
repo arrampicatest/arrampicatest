@@ -142,6 +142,7 @@ nav button.on.wk-g,nav button.on.wk-r,nav button.on.wk-v{box-shadow:none}
 #th{display:flex;gap:10px;justify-content:center}#th span{border:1.5px solid currentColor;border-radius:999px;padding:6px 20px;opacity:.4}#th span.on{opacity:1;background:#000;color:#fff}
 #tdone{display:block;margin:8px auto;font-size:22px;padding:16px 36px;border-color:currentColor}
 .ver{font-size:10px;font-weight:500;color:var(--mut);margin-left:4px;vertical-align:baseline}
+.ver.newv{background:var(--fd);color:#000;font-weight:700;padding:1px 7px;border-radius:9px}
 .round{flex:none;width:44px;height:44px;padding:0!important;border-radius:50%;display:grid;place-items:center;margin-left:auto}
 @media (max-width:430px){nav button{padding:10px 9px;font-size:14px}nav{gap:5px}}
 .strip.start{font-size:16px;line-height:1.5}
@@ -276,7 +277,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.5</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.5.1</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -311,7 +312,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:" s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4 (4 = obiettivo)",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.5";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.5.1";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -375,8 +376,10 @@ function normS(){S.cust=Array.isArray(S.cust)?S.cust:[];syncCust();S.lkc=S.lkc||
  {const RN={"20mm – 2 braccia":"Dita 20mm","Trazioni 2RM":"Trazioni max","Trazioni max ripetizioni":"Trazioni ripetizioni","Rematore basso 5RM":"Rematore basso","Push-up max ripetizioni":"Push-up"};for(const e of S.diary)if(e&&RN[e.n])e.n=RN[e.n]}
  S.base=Object.assign({},DEFB,S.base||{});S.bands=Object.assign({},DEFBD,S.bands||{});S.act=Object.assign(Object.fromEntries(T.map(t=>[t[0],true])),S.act||{})}
 if(window.__corrupt)LOCK=true;
+let VNEW=false;try{const o=localStorage.getItem("atv-ver");VNEW=o?o!==APPV:!!localStorage.getItem(KEY);localStorage.setItem("atv-ver",APPV)}catch(e){}
 const PV0=S.pv||0,NEWER=PV0>DATA_V;S.pvOrig=PV0;if(NEWER)LOCK=true;
 normS();
+if(VNEW){const v=document.querySelector(".ver");if(v)v.classList.add("newv")}
 if(window.__corrupt)addEventListener("load",()=>{if(window.__bx)__bx("corbox","<b>I dati salvati non sono leggibili.</b> Per sicurezza non salvo nulla: scarica i dati grezzi e conservali, poi ricarica.<br><button style=\""+__bst+"\" onclick=\"__dlRaw()\">Scarica i dati grezzi</button>")});
 if(window.__restored)addEventListener("load",()=>{if(window.__bx)__bx("resbox","<b>I dati principali mancavano:</b> ho ripristinato l’ultima copia di sicurezza. Esporta subito un backup.<br><button style=\""+__bst+"\" onclick=\"this.parentNode.remove()\">Ho capito</button>")});
 if(NEWER)addEventListener("load",()=>{if(!window.__bx)return;const d=__bx("newbox","<b>Questi dati vengono da una versione più recente dell’app</b> (dati v."+(S.pvOrig||"?")+", questa app v."+DATA_V+"). Per sicurezza qui non salvo nulla: aggiorna l’app. Se continui, le modifiche non verranno scritte.<br><button style=\""+__bst+"\" onclick=\"__dlRaw()\">Scarica i dati</button><button style=\""+__bst+"\" onclick=\"this.parentNode.remove()\">Ho capito</button>")});
@@ -1202,8 +1205,36 @@ const tEl=document.createElement("div");tEl.id="tm";tEl.hidden=true;document.bod
 tEl.innerHTML='<button id="tx" aria-label="Chiudi"><svg width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4L36 36M36 4L4 36"/></svg></button><div><div id="tset"></div></div><div><div id="tph"></div><div id="tnum"></div><div id="tunit">ripetizioni</div><div id="tinfo"></div><div id="th"><span id="tsx">mano sx</span><span id="tdx">mano dx</span></div></div><div><div id="tnx"></div><button id="tdone"></button><div id="tctl"><button id="tplay"></button><button id="tff" aria-label="Salta alla fase successiva"></button></div><button id="tstop">Ho finito, inserisci il risultato</button></div><div id="tform"></div>';
 const q$=id=>document.getElementById(id);
 let ac,C=null,ti=0,tEnd=0,tLeft=0,tPause=false,tIv=null,tShut=null,tLast=0,tLock=null,tHang=0;
-function bell(f,dur,at=0,v=.4){if(!ac)return;[[1,v],[2,v*.35],[2.76,v*.18]].forEach(([m,a])=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(a,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur/m);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)})}
-const snd={work:()=>bell(880,1.6,0,.55),rest:()=>bell(440,2.2,0,.55),prep:()=>bell(587,1.2),count:(n,up)=>bell((up?{3:392,2:440,1:494}:{3:494,2:440,1:392})[n],.22),finish:()=>{bell(523,3);bell(784,3,.05,.3)}};
+// ---- SUONI: un set per tema (Predefinito/Terra/Primari/Tramonto = campane; Contorno = tock; Fluo = arcade; Abete = natalizio) ----
+let mst=null;const VOLB=2.6;
+function O_(){if(!ac)return null;if(!mst||mst.c!==ac){const g=ac.createGain(),k=ac.createDynamicsCompressor();g.gain.value=VOLB;k.threshold.value=-10;k.knee.value=0;k.ratio.value=20;k.attack.value=.001;k.release.value=.12;g.connect(k);k.connect(ac.destination);mst={c:ac,i:g}}return mst.i}
+function bell(f,dur,at=0,v=.4,P=[[1,1],[2,.35],[2.76,.18]]){if(!ac)return;P.forEach(([m,a])=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur/m);o.connect(g).connect(O_());o.start(t);o.stop(t+dur)})}
+function blip(f,dur,at,v){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.setValueAtTime(v,t+dur-.01);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(O_());o.start(t);o.stop(t+dur+.02)}
+function click(at,v,tau){if(!ac)return;const n=Math.round(ac.sampleRate*.05),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/ac.sampleRate/tau);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(O_());s.start(ac.currentTime+at)}
+function tock(f,at=0,v=.85,tau=.05){if(!ac)return;[[1,1],[1.5,.5]].forEach(([m,a])=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.001,t+tau*7);o.connect(g).connect(O_());o.start(t);o.stop(t+tau*7)});click(at,v*.5,.002)}
+function thud(at,v){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=180;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(O_());o.start(t);o.stop(t+.7)}
+function sonagli(at,v){if(!ac)return;for(let i=0;i<9;i++){const t=ac.currentTime+at+Math.random()*.1,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=4200+Math.random()*4800;g.gain.setValueAtTime(v/3,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(O_());o.start(t);o.stop(t+.3)}}
+const NT={C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,C6:1046.5,E6:1318.5,G6:1568,B5:987.77};
+const GL=[[1,1],[2.76,.5],[5.4,.22]];
+const glk=(f,d,at,v,sh)=>{bell(f,d,at,v,GL);if(sh)sonagli(at,sh)};
+const BELLS={work:()=>bell(880,1.6,0,.55),rest:()=>bell(440,2.2,0,.55),prep:()=>bell(587,1.2),count:(n,up)=>bell((up?{3:392,2:440,1:494}:{3:494,2:440,1:392})[n],.22),finish:()=>{bell(523,3);bell(784,3,.05,.3)}};
+const SETS={
+ 6:{work:()=>[0,.2,.4].forEach(a=>glk(NT.E5,.5,a,.5,.18)),
+  rest:()=>["G5","E5","C5"].forEach((n,i)=>glk(NT[n],1.2,i*.3,.5)),
+  prep:()=>glk(NT.D5,.6,0,.4),
+  count:(n,up)=>glk(NT[(up?{3:"E5",2:"G5",1:"C6"}:{3:"C6",2:"G5",1:"E5"})[n]],.25,0,n==1&&up?.45:.4),
+  finish:()=>[["E5",0],["E5",.3],["E5",.6],["E5",1.2],["E5",1.5],["E5",1.8],["E5",2.4],["G5",2.7],["C5",3],["D5",3.3],["E5",3.6]].forEach(([n,a])=>glk(NT[n],.9,a,.5,.1))},
+ 4:{work:()=>["C5","E5","G5","C6"].forEach((n,i)=>blip(NT[n],.075,i*.08,.28)),
+  rest:()=>["C6","G5","E5","C5"].forEach((n,i)=>blip(NT[n],.075,i*.08,.28)),
+  prep:()=>blip(NT.G5,.09,0,.28),
+  count:(n,up)=>up?blip(n==1?NT.E6:NT.A5,n==1?.18:.09,0,.3):blip(n==3?NT.E6:NT.A5,n==3?.18:.09,0,.3),
+  finish:()=>[["C5",0],["E5",.09],["G5",.18],["C6",.27],["G5",.4],["C6",.49],["E6",.58],["G6",.7],["G6",.9],["G6",1],["E6",1.1],["G6",1.25]].forEach(([n,a])=>blip(NT[n],.075,a,.28))},
+ 3:{work:()=>[0,.13].forEach(a=>tock(NT.B5,a)),
+  rest:()=>tock(520,0,.85,.07),
+  prep:()=>tock(700,0,.8),
+  count:()=>tock(900,0,.8),
+  finish:()=>{[0,.15,.3].forEach(a=>tock(900,a,.85));thud(.55,.8)}}};
+const snd={};["work","rest","prep","count","finish"].forEach(k=>snd[k]=(...a)=>(SETS[effTheme()]||BELLS)[k](...a));
 const secs=t=>{const n=num(String(t).replace(/[^\d,.]/g,""))||60;return Math.round(/[′']|min/.test(t)?n*60:n)};
 // costruisce le fasi: d = secondi, null = fase a ripetizioni (si avanza col pulsante)
 function build(o){const S_=o.work===null?[]:[{k:"prep",n:"Preparati",d:10,s:1,h:o.hands?"sx":null}],hs=o.hands?["sx","dx"]:[null];
