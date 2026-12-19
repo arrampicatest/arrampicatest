@@ -281,7 +281,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.6.3</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.7</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -316,7 +316,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:" s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4 (4 = obiettivo)",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.6.3";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.7";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -367,7 +367,8 @@ const today0=()=>new Date(new Date().setHours(0,0,0,0));
 const num=s=>{const n=parseFloat(String(s??"").replace(",","."));return isFinite(n)?n:null};
 const DEFBD={a:6,e:10,g:5,h:1,i:5,j:1};
 function syncCust(){for(const k of Object.keys(LIBS))if(LIBS[k].kind=="cu")delete LIBS[k];for(const c of S.cust){if(c&&c.id&&!LIBS[c.id])LIBS[c.id]={n:c.n,area:c.a||"fz",kind:"cu",min:c.min||10,cu:c}}}
-function normS(){S.cust=Array.isArray(S.cust)?S.cust:[];syncCust();S.lkc=S.lkc||{};S.schema=2;S.tests=S.tests||[];S.prof=S.prof||{};S.std=S.std||{};if(num(S.std.l)===null)S.std.l=4;S.cyc=Object.assign({ds:1},S.cyc||{});S.adj=S.adj||{};S.hist=S.hist||[];S.adjlog=S.adjlog||[];S.bump=S.bump||{};S.theme=S.theme||0;S.lib=S.lib||{};S.lift=S.lift||{};
+function normS(){if(S.cycTd===undefined){const l=(S.tests||[]).filter(e=>Object.values(e.v||{}).some(x=>String(x).trim()!=="")).map(e=>e.date).sort().pop();S.cycTd=l||"";if(!S.cycStart&&l){S.cycStart=l;S.cycEv=l}else if(S.cycStart&&!S.cycEv)S.cycEv=S.cycStart}
+ S.cust=Array.isArray(S.cust)?S.cust:[];syncCust();S.lkc=S.lkc||{};S.schema=2;S.tests=S.tests||[];S.prof=S.prof||{};S.std=S.std||{};if(num(S.std.l)===null)S.std.l=4;S.cyc=Object.assign({ds:1},S.cyc||{});S.adj=S.adj||{};S.hist=S.hist||[];S.adjlog=S.adjlog||[];S.bump=S.bump||{};S.theme=S.theme||0;S.lib=S.lib||{};S.lift=S.lift||{};
  S.proto=Object.fromEntries(Object.keys(DEFP).map(k=>[k,Object.assign({},DEFP[k],(S.proto||{})[k]||{})]));
  if((S.pv||0)<2){if(!S.pv)S.proto.ab={...DEFP.ab};S.proto.sr={...DEFP.sr};S.pv=2}
  if(S.pv<3){for(const k of["bc","rc","hc"])S.proto[k]={...DEFP[k]};S.pv=3}
@@ -436,7 +437,7 @@ function revertBump(g){delete S.bump[g];for(const x of S.hist)if(x.g==g&&x.st=="
 const TA=()=>T.filter(t=>S.act[t[0]]!==false);
 const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
 let page="home";
-const save=()=>{if(LOCK)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(LOCK)return;try{cycHook();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dfmt=d=>d.split("-").reverse().join("/");
 const sorted=()=>[...S.tests].sort((a,b)=>a.date<b.date?-1:1);
 const norm=x=>String(x).trim().toLowerCase();
@@ -566,7 +567,7 @@ function bilancio(){const n=weeksSince();if(n===null||n<8)return"";const c=cycSt
   if(f&&l&&!CLIMB[id]&&cleanLoad(f.l)!==cleanLoad(l.l))t+=` · carico ${cleanLoad(f.l)} → ${cleanLoad(l.l)}`;
   if(up||dn)t+=` · tasti: +${up} −${dn}`;
   return `<div class="note" style="margin:4px 0"><b>${p[1]}</b>: ${t}</div>`}).join("");
- return `<div class="cmp"><b>${n>8?"Bilancio del ciclo concluso":"Bilancio del ciclo (settimana 8)"}</b><p class="sub" style="margin:2px 0 4px">Ciclo partito il ${dfmt(cycStart())}${lastTest()?" · ultimo test: "+dfmt(lastTest()):""}.</p>${rows}<div class="mut">Per ricominciare: registra i nuovi test e riparti da oggi. Le modifiche stabili del coach si azzerano con il nuovo test; quelle applicate dai test, alla ripartenza del ciclo.</div><button class="small" id="bil-t">Aggiungi il test di oggi</button> <button class="small" id="bil-r">Ricomincia ciclo da oggi</button></div>`}
+ return `<div class="cmp"><b>${n>8?"Bilancio del ciclo concluso":"Bilancio del ciclo (settimana 8)"}</b><p class="sub" style="margin:2px 0 4px">Ciclo partito il ${dfmt(cycStart())}${lastTest()?" · ultimo test: "+dfmt(lastTest()):""}.</p>${rows}<div class="mut">Per ricominciare: registra i nuovi test (il ciclo riparte da solo) oppure premi «Ricomincia ciclo». Le modifiche stabili del coach si azzerano con il nuovo test; quelle applicate dai test, alla ripartenza del ciclo.</div><button class="small" id="bil-t">Aggiungi il test di oggi</button> <button class="small" id="bil-r">Ricomincia ciclo da oggi</button></div>`}
 function exSect(){let h="";
  for(const id of NEWG){if(!libOn(id))continue;let c=lrnHtml(id);const I=lastRaw("i"),m=num(S.lift[id]);
   if(c)h+=`<div class="cmp"><b>${LIBS[id].n}</b>${c}</div>`}
@@ -682,7 +683,7 @@ function bindSto(){
  document.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{const [g,d]=b.dataset.bp.split("|");applyBump(g,+d);go("home")});
  document.querySelectorAll("[data-bpu]").forEach(b=>b.onclick=()=>{revertBump(b.dataset.bpu);go("home")});
  if($("#bil-t"))$("#bil-t").onclick=()=>{const d=isoD(new Date());if(!S.tests.find(x=>x.date==d)){const p=sorted().filter(x=>x.date<d).pop();S.tests.push({date:d,bw:p?p.bw:"",h:p?p.h:(S.prof.h||""),v:{}})}cur=d;save();go("test")};
- if($("#bil-r")){let arm=false;$("#bil-r").onclick=()=>{if(!arm){arm=true;$("#bil-r").textContent="Conferma: riparti da oggi";return}S.cycStart=isoD(new Date());selW=null;save();go("allen")}}}
+ if($("#bil-r")){let arm=false;$("#bil-r").onclick=()=>{if(!arm){arm=true;$("#bil-r").textContent="Conferma: riparti da oggi";return}restartCyc(isoD(new Date()));selW=null;save();go("allen")}}}
 function adjInfo(){const k=Object.keys(S.adj);return k.length?`<p class="sub gold">Modifiche attive (fino a fine ciclo o al prossimo «Ricomincia»): ${k.map(id=>T.find(z=>z[0]==id)[2]+" – "+(S.adj[id].kind=="stall"?"stallo, passo "+S.adj[id].step:"cautela")).join(", ")}. Dettagli in fondo a Risultati.</p>`:""}
 const ENP={d:.5,e:.6,f:.7};
 const tTitle=t=>{const p=ENP[t[0]],A=lastRaw("a");return p&&A!==null&&A>0?t[2]+" · "+tot(r5(A*p),1):t[2]};
@@ -695,7 +696,18 @@ const WKN=["Progressione","Consolidamento","Carico massimo","Scarico"];
 function wk(w){const c=w>4?2:1,k=(w-1)%4;return{c,k,name:WKN[k],deload:k==3,step:k==3?0:(c==1?[0,0,1][k]:[1,1,2][k])}}
 function lastTest(){const e=sorted().filter(e=>Object.values(e.v).some(x=>String(x).trim()!=="")).pop();return e?e.date:null}
 const cycStart=()=>S.cycStart||lastTest();
-function weeksSince(){const d=cycStart();return d?Math.floor(((spObj()?day0(spObj().since):today0())-day0(d))/6048e5)+1:null}
+const evAnc=dt=>{const d=day0(dt),g=d.getDay(),m=monOf(d);if(g==5||g==6||g==0)m.setDate(m.getDate()+7);return m};
+function restartCyc(dt){S.cycStart=isoD(evAnc(dt));S.cyv=2;S.cycEv=dt}
+function cycHook(){if(!S||!S.tests||S.cycTd===undefined)return;const l=lastTest();if(!l||l<=(S.cycTd||""))return;S.cycTd=l;if(S.cycEv&&wkDiff(day0(l),day0(S.cycEv))===0)return;restartCyc(l)}
+const monOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const wkDiff=(a,b)=>Math.round((monOf(a)-monOf(b))/6048e5);
+const cycOff=()=>S.cyo&&S.cyo.c===(cycStart()||"")?S.cyo.n|0:0;
+const effStart=a=>{const d=day0(a),g=d.getDay();if(g==6)d.setDate(d.getDate()+2);else if(g==0)d.setDate(d.getDate()+1);return d};
+const baseAnc=a=>S.cyv==2?day0(a):effStart(a);
+const cycAnc=()=>{const a=cycStart();if(!a)return null;const d=baseAnc(a);d.setDate(d.getDate()+7*cycOff());return d};
+const isW0=()=>{if(spObj())return false;const n=weeksSince();return n!==null&&n<1};
+function weeksSince(){const d=cycAnc();return d?wkDiff(spObj()?day0(spObj().since):today0(),d)+1:null}
+function wkRange(w){const n=weeksSince();let s;if(w==curW()&&n!==null&&(n<1||n>8))s=monOf(today0());else{const a=cycAnc();s=monOf(a||today0());s.setDate(s.getDate()+7*(w-1))}const e=new Date(s);e.setDate(e.getDate()+7);return[isoD(s),isoD(e)]}
 function curW(){const n=weeksSince();return n===null?1:Math.min(Math.max(n,1),8)}
 function navCol(){const b=document.querySelector("nav button[data-p=allen]");if(!b)return;const k=S.rip&&S.rip.rst?3:wk(curW()).k;b.classList.remove("wk-g","wk-r","wk-v");b.classList.add(k<2?"wk-g":k==2?"wk-r":"wk-v")}
 const WKRULE=(id,w)=>id=="g"?[3,7].includes(w):id=="h"?![3,7].includes(w):true;
@@ -724,10 +736,13 @@ const MOT=["Costanza batte intensità: una sessione fatta vale più di una perfe
 const motiv=()=>{const L=S.home?MOTH:S.rip?MOTR:MOT;return L[Math.floor(Date.now()/864e5)%L.length]};
 const spObj=()=>S.home||S.rip;
 function endSp(auto){const o=spObj();if(!o)return;const c=cycStart(),since=o.since,e=auto?day0(o.until).getTime()+864e5:today0().getTime(),dd=Math.round((e-day0(since).getTime())/864e5);
-  if(o.rst){S.cycStart=isoD(new Date(e))}else if(c&&c<since&&dd>0){const d=day0(c);d.setDate(d.getDate()+dd);S.cycStart=isoD(d)}
+  if(o.rst){restartCyc(isoD(new Date(e)))}else if(c&&monOf(cycAnc()||day0(c))<=monOf(day0(since))){const k=wkDiff(new Date(e),day0(since)),rp=[1,2,3].includes(day0(since).getDay()),sh=rp?k:Math.max(0,k-1);if(sh>0)S.cyo={c:c,n:cycOff()+sh}}
   S.home=null;S.rip=null;S.hadj={};selW=null;save()}
-function homeCheck(){const o=spObj();if(o){if(!o.until){const d=day0(o.since);d.setDate(d.getDate()+(7-d.getDay())%7);o.until=isoD(d)}if(today0()>day0(o.until))endSp(true)}}
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("#rientro");if(!b)return;if(spObj())endSp(false);const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);S.rip={since:isoD(new Date()),until:isoD(d),rst:1};S.cycStart=isoD(new Date());S.hadj={};selW=null;save();go(page)});
+function autoCyc(){if(spObj()||!S.cycStart)return;const n=weeksSince();if(n!==null&&n>=10){const m=isoD(monOf(today0()));S.cycStart=m;S.cyv=2;S.cycEv="";S.cyo=null;S.autoR=m;save()}}
+const nextMon=()=>{const d=monOf(today0());d.setDate(d.getDate()+7);return isoD(d)};
+const isT=()=>!spObj()&&weeksSince()===9;
+function homeCheck(){autoCyc();const o=spObj();if(o){if(!o.until){const d=day0(o.since);d.setDate(d.getDate()+(7-d.getDay())%7);o.until=isoD(d)}if(today0()>day0(o.until))endSp(true)}}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("#rientro");if(!b)return;if(spObj())endSp(false);const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);S.rip={since:isoD(new Date()),until:isoD(d),rst:1};restartCyc(isoD(new Date()));S.hadj={};selW=null;save();go(page)});
 function spToggle(k){const was=!!S[k];if(spObj())endSp(false);if(!was){const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);S[k]={since:isoD(new Date()),until:isoD(d)};S.hadj={}}selW=null;save();go(page)}
 
 function plan0(w=selW||curW()){const W=S.rip?wk(4):wk(w),Q=W.k==2?restPlus(S.proto):S.proto,ds=W.deload?S.cyc.ds:0;
@@ -761,10 +776,10 @@ function plan0(w=selW||curW()){const W=S.rip?wk(4):wk(w),Q=W.k==2?restPlus(S.pro
   return[id,o.n,"Durata "+o.min/60+" ore"+(o.belay?" · da primo o autobelay":""),gradeSug(id,W)]}))}
 function gradeSug(id,W){const i=sugIdx(id,W);return i===null?"Media: scegli al primo log":"Media: "+GR[i]+""}
 function farId(){let b=null,m=Infinity;for(const p of plan()){const t=T.find(z=>z[0]==p[0]);if(!t)continue;const L=ser(t).at(-1);if(!L||t[3]=="txt"||(t[3]!="lvl"&&num(S.std[p[0]])===null))continue;const r=ratio(t,L.v);if(r<m){m=r;b=p[0]}}return b?{id:b,r:m}:null}
-function cycUI(w){const W=wk(w),c=S.cyc,d=cycStart(),n=weeksSince();
- let h='<div class="pills'+(S.home?' hm':S.rip&&!S.rip.rst?' rp':'')+'">'+[1,2,3,4,5,6,7,8].map(i=>`<button class="pill${i==w?" on":""}${!S.home&&(!S.rip||S.rip.rst)&&i==curW()?" cur wk-"+(S.rip?"v":wk(i).k<2?"g":wk(i).k==2?"r":"v"):""}" data-w="${i}">${i}</button>`).join("")+"</div>";
- h+=`<p class="sub"><b>Settimana ${w} di 8</b> · ciclo ${W.c} · ${S.rip&&S.rip.rst?"Scarico":W.name} ${W.deload||(S.rip&&S.rip.rst)?`(−${c.ds} serie e carichi ridotti per esercizio${W.c==2?"; +1 passo rispetto allo scarico del ciclo 1":""})`:W.step?`(+${W.step} ${W.step==1?"passo":"passi"} di incremento, ogni esercizio con la sua %)`:"(carichi del test)"}.`;
- if(d)h+=` Ciclo partito il ${dfmt(d)}${n>8?" · ciclo concluso: nuovo test e ricomincia il ciclo.":"."}`;
+function cycUI(w){const W=wk(w),c=S.cyc,d=cycStart(),n=weeksSince(),z=isW0(),T=isT();
+ let h='<div class="pills'+(S.home?' hm':S.rip&&!S.rip.rst?' rp':'')+'">'+[1,2,3,4,5,6,7,8].map(i=>`<button class="pill${i==w?" on":""}${!S.home&&(!S.rip||S.rip.rst)&&i==curW()?" cur wk-"+(S.rip?"v":wk(i).k<2?"g":wk(i).k==2?"r":"v"):""}" data-w="${i}">${i==1&&z?0:i==8&&T?"T":i}</button>`).join("")+"</div>";
+ h+=`<p class="sub"><b>${w==8&&T?"Settimana di test (T)":"Settimana "+(w==1&&z?0:w)+" di 8"}</b> · ciclo ${W.c} · ${S.rip&&S.rip.rst?"Scarico":W.name} ${W.deload||(S.rip&&S.rip.rst)?`(−${c.ds} serie e carichi ridotti per esercizio${W.c==2?"; +1 passo rispetto allo scarico del ciclo 1":""})`:W.step?`(+${W.step} ${W.step==1?"passo":"passi"} di incremento, ogni esercizio con la sua %)`:"(carichi del test)"}.`;
+ if(d)h+=z?` Il ciclo parte lunedì ${dfmt(isoD(cycAnc()))}: fino ad allora vale la settimana 0, con gli stessi esercizi e carichi della 1.`:` Ciclo partito il ${dfmt(d)}${T&&w==8?" · settimana di test: registra i nuovi test e il ciclo riparte da solo; altrimenti riparte lunedì "+dfmt(nextMon())+" con gli stessi valori.":"."}${S.autoR&&S.autoR===S.cycStart&&n<=2?" Ciclo ripartito senza nuovi test: registra i nuovi test appena puoi.":""}`;
  return h+'</p><div class="top acts"><button id="rst" class="small">Ricomincia ciclo</button><button id="hlp" class="small qb" aria-label="Spiegazione">?</button><button id="jpg" class="small" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'}
 function allen(){const w=selW||curW(),F=farId();
  let h=''+cycUI(w)+adjInfo();const HH={a:'',b:''},TOPX=id=>CLIMB[id]||['a','e','g','h','lt','lt7','lo','ng','pe'].includes(id);
@@ -845,7 +860,7 @@ function bindAllen(){bindSwipe();setTimeout(()=>{if(!LK())swipeHint()},700);if(L
   if(S.home&&!(S.home.inc||{})[k]&&k!="run"){S.hadj=S.hadj||{};if(d===0)delete S.hadj[k];else S.hadj[k]=(S.hadj[k]||0)+d}else if(d===0){const cc=cycStart()||"";S.adjx[k]=(S.adjx[k]||[]).filter(e=>!(e.c===cc&&e.w>=w));S.adjx[k].push({w,r:1,d:0,c:cc});for(const z of S.adjlog)if(z.id==k&&!z.u&&z.w>=w)z.x=1}else{(S.adjx[k]=S.adjx[k]||[]).push({w,d,c:cycStart()||""});if(GRP[k]){S.adjlog=S.adjlog.filter(z=>Date.now()-z.t<90*864e5);S.adjlog.push({t:Date.now(),id:k,d,w,c:cycStart()||""})}}save();go("allen");
   const sb=document.querySelector('[data-adj="'+k+'"][data-d="'+d+'"]'),rw=document.querySelector('[data-ex="'+k.replace(/2$/,"")+'"]'),c=d>0?"u":d<0?"d":"e";if(sb)sb.classList.add("fx"+c);if(rw)rw.classList.add("rw"+c)});document.querySelectorAll("[data-ex]").forEach(r=>r.onclick=ev=>{if(r._sw||LK()||ev.target.closest("input,button"))return;if(doneToday(r.dataset.ex))return;const l=offList(),i=l.indexOf(r.dataset.ex);i<0?l.push(r.dataset.ex):l.splice(i,1);save();r.classList.toggle("off",i<0)});$("#jpg").title=IS_APP?"Esporta il PDF stampabile":"Esporta JPG per il telefono e PDF stampabile";$("#jpg").onclick=()=>{if(IS_APP){exportPdf();return}const got=[],dl=(b,n)=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click()},fin=(b,n)=>{got.push([b,n]);if(got.length==2){got.sort((x,y)=>x[1].endsWith("jpg")?-1:1);dl(...got[0]);setTimeout(()=>dl(...got[1]),400)}};exportJpg(fin);exportPdf(fin)};$("#pg").onclick=()=>go("proto");
  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{selW=+b.dataset.w;go("allen")});
- let arm=false;$("#rst").onclick=()=>{if(!arm){arm=true;$("#rst").textContent="Conferma: riparti da oggi";return}S.cycStart=isoD(new Date());selW=null;save();go("allen")};
+ let arm=false;$("#rst").onclick=()=>{if(!arm){arm=true;$("#rst").textContent="Conferma: riparti da oggi";return}restartCyc(isoD(new Date()));selW=null;save();go("allen")};
  document.querySelectorAll("[data-l]").forEach(i=>i.onchange=()=>{if(num(i.value)!==null){(S.lfd=S.lfd||{})[i.dataset.l]=1;save();go("allen")}});
  document.querySelectorAll("[data-l]").forEach(i=>i.oninput=()=>{S.lift[i.dataset.l]=i.value;save();const p=plan().find(x=>x[0]==i.dataset.l);$("#L"+p[0]).textContent=p[3]})}
 const PROW=[["a","Dita 20mm · opzione A · lift una mano","% del 1RM lift"],["a2","Dita 20mm · opzione B · hang 10″ (forza massima)","% del max 20mm (carico totale)"],["e","Repeaters 60% (hang 7″/3″)","% del max 20mm"],["g","Trazioni max","% del 1RM"],["h2","Trazioni ripetizioni","% del 1RM"],["i","Rematore basso","% del 1RM"],["j","Push-up","% delle rip. max"],["pus","Push-up sfalsati","senza carico: +1 ripetizione per passo"],["ab","Ab wheel","senza carico: +1 ripetizione per passo"],["sr","Rotazione spalla da seduti","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["bc","Bicep curl","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["rc","Reverse curl","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["hc","Hammer curl","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["sp","Shoulder press","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["rf","Reverse fly","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["tri","Estensione tricipiti","% del 1RM, kg per mano · % calcolata da serie e ripetizioni"],["sq","Squat con peso","% del 1RM, kg totali · % calcolata da serie e ripetizioni"],["pl","Plank laterale","30″ per lato, due lati per serie"],["bo3","Boulder 30″ on / 30″ off","serie di ripetizioni da 30″, 30″ di recupero tra le ripetizioni; il recupero indicato è tra le serie"],["ci6","Circuiti 60″ on / 60″ off","serie di ripetizioni da 60″, 60″ di recupero tra le ripetizioni; il recupero indicato è tra le serie"],["lo","Trazioni lock-off 90°","corpo libero · tenuta in secondi"],["ng","Trazioni negative","corpo libero · discesa 3″"],["pe","Trazioni esplosive","corpo libero · + e − : una ripetizione per passo"],["lt","Lift a una mano tempo 10″","% del carico per mano dell’hang 10″ (opzione B ÷ 2, come 1RM del lift)"],["lt7","Lift a una mano tempo 7″","stesso carico per mano del Lift a una mano tempo 10″, più un passo di incremento"]];
@@ -999,9 +1014,9 @@ function go(p){if(document.documentElement.dataset.th!=String(effTheme()))applyT
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.p=="allen")selW=null;go(b.dataset.p)});
 $("#who").onclick=()=>go("std");
 // ---- Allenamento: spunte, rimozioni, aiuto ----
-const doneCount=(id,w)=>new Set((S.diary||[]).filter(e=>e.ex==id&&e.w==w&&e.c===(cycStart()||"")).map(e=>e.d)).size;
+const doneCount=(id,w)=>{const r=wkRange(w);return new Set((S.diary||[]).filter(e=>e.ex==id&&e.d>=r[0]&&e.d<r[1]).map(e=>e.d)).size};
 const LK=()=>(selW||curW())<curW();
-const doneToday=(id,w)=>{w=w||selW||curW();return(S.diary||[]).some(e=>e.ex==id&&e.d===isoD(new Date())&&e.w===w)};
+const doneToday=(id,w)=>{w=w||selW||curW();const t=isoD(new Date());return w==curW()&&(S.diary||[]).some(e=>e.ex==id&&e.d===t)};
 const dotsHtml=(id,w)=>"<i></i>".repeat(Math.min(7,doneCount(id,w)));
 function popup(html,x){x=true;closePop();const d=document.createElement("div");d.className="popov";d.id="pop";d.innerHTML='<div class="wbox">'+(x?'<button class="pxx" aria-label="Chiudi"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M6 6L34 34M34 6L6 34"/></svg></button>':'')+html+(x?'':'<button class="pclose">Chiudi</button>')+'</div>';d.onclick=e=>{if(e.target===d||e.target.classList.contains("pclose")||e.target.closest(".pxx"))closePop()};document.body.appendChild(d)}
 const closePop=()=>{const d=document.getElementById("pop");if(d)d.remove()};
@@ -1080,9 +1095,10 @@ function pastPop(){const L=pastList(),td=isoD(new Date());let id=L.base[0]?L.bas
   if(se===null||rp===null||(v("pld")!==""&&num(v("pld"))===null)){o.textContent="Controlla carico, serie e ripetizioni: servono numeri.";return}
   const nm=xo?xo.n:(L.base.concat(L.home).find(x=>x[0]==id)||[0,id])[1],now=new Date(),pd=n=>String(n).padStart(2,"0"),
    t=new Date(d+"T"+pd(now.getHours())+":"+pd(now.getMinutes())+":"+pd(now.getSeconds())).getTime()+now.getMilliseconds(),
-   cs=[...sorted().filter(e=>Object.values(e.v).some(x=>String(x).trim()!=="")).map(e=>e.date),S.cycStart].filter(x=>x&&x<=d).sort().pop()||"",
-   w=cs?Math.min(8,Math.max(1,Math.floor((day0(d)-day0(cs))/6048e5)+1)):1,
-   e={t:new Date(t).toISOString(),ins:now.toISOString(),d,ex:id=="sqj"?"sq":id,n:nm,l:"",m:Math.round(mn),w,c:cs};
+   ts=sorted().filter(e=>Object.values(e.v).some(x=>String(x).trim()!=="")).map(e=>e.date).filter(x=>x<=d),uc=S.cycStart&&S.cycStart<=d,cs=uc?S.cycStart:(ts.pop()||""),
+   A=!cs?null:uc?baseAnc(cs):evAnc(cs),cc=A&&S.cycStart&&+A==+baseAnc(S.cycStart)?S.cycStart:cs,
+   w=A?Math.min(8,Math.max(1,wkDiff(day0(d),A)+1)):1,
+   e={t:new Date(t).toISOString(),ins:now.toISOString(),d,ex:id=="sqj"?"sq":id,n:nm,l:"",m:Math.round(mn),w,c:cc};
   if(sp.grades){const md=xo.belay?v("pmd"):"";e.l=gs.map((g,i)=>GR[g]+(fl[i]?"F":"")).join(" ")+(md?" · "+md:"");e.gf=fl.slice();e.gi=Math.max(0,Math.ceil(gs.reduce((a,b)=>a+b,0)/gs.length-(md=="autobelay"?(num(S.abo)??2):0)));e.gl=gs.slice()}
   else if(sp.durata){if(num(v("pdu"))===null||num(v("pdu"))<=0){o.textContent="Inserisci la durata in minuti.";return}e.l=Math.round(mn)+" minuti"}
   else{if(v("pld"))e.l=v("pld")+" kg";else if(se&&rp)e.l=se+"×"+rp;if(se)e.s=se;if(rp)e.r=rp}
