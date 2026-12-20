@@ -281,7 +281,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.10.2</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.11</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -316,7 +316,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.10.2";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.11";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -370,7 +370,7 @@ const num=s=>{const n=parseFloat(String(s??"").replace(",","."));return isFinite
 const DEFBD={a:6,e:10,g:5,h:1,i:5,j:1};
 function syncCust(){for(const k of Object.keys(LIBS))if(LIBS[k].kind=="cu")delete LIBS[k];for(const c of S.cust){if(c&&c.id&&!LIBS[c.id])LIBS[c.id]={n:c.n,area:c.a||"fz",kind:"cu",min:c.min||10,cu:c}}}
 function normS(){if(S.cycTd===undefined){const l=(S.tests||[]).filter(e=>Object.values(e.v||{}).some(x=>String(x).trim()!=="")).map(e=>e.date).sort().pop();S.cycTd=l||"";if(!S.cycStart&&l){S.cycStart=l;S.cycEv=l}else if(S.cycStart&&!S.cycEv)S.cycEv=S.cycStart}
- S.cust=Array.isArray(S.cust)?S.cust:[];syncCust();S.lkc=S.lkc||{};S.schema=2;S.tests=S.tests||[];S.prof=S.prof||{};S.std=S.std||{};if(num(S.std.l)===null)S.std.l=4;S.cyc=Object.assign({ds:1},S.cyc||{});S.adj=S.adj||{};S.hist=S.hist||[];S.adjlog=S.adjlog||[];S.bump=S.bump||{};S.theme=S.theme||0;S.lib=S.lib||{};S.lift=S.lift||{};
+ S.cust=Array.isArray(S.cust)?S.cust:[];syncCust();S.lkc=S.lkc||{};S.schema=2;S.tests=S.tests||[];S.prof=S.prof||{};S.std=S.std||{};if(num(S.std.l)===null)S.std.l=4;S.cyc=Object.assign({ds:1},S.cyc||{});S.adj=S.adj||{};S.hist=S.hist||[];for(const x of S.hist)if(x&&typeof x.txt=="string")x.txt=x.txt.replace("Trazioni ripetizioni (A e B)","Trazioni ripetizioni");S.adjlog=S.adjlog||[];S.bump=S.bump||{};S.theme=S.theme||0;S.lib=S.lib||{};S.lift=S.lift||{};
  S.proto=Object.fromEntries(Object.keys(DEFP).map(k=>[k,Object.assign({},DEFP[k],(S.proto||{})[k]||{})]));
  if((S.pv||0)<2){if(!S.pv)S.proto.ab={...DEFP.ab};S.proto.sr={...DEFP.sr};S.pv=2}
  if(S.pv<3){for(const k of["bc","rc","hc"])S.proto[k]={...DEFP[k]};S.pv=3}
@@ -425,17 +425,22 @@ xmasFx();
 const GRP={a:"a",a2:"a",e:"e",g:"g",h:"g",h2:"g",i:"i",j:"j"},HEAD={a:"a",e:"e",g:"g",i:"i",j:"j"};
 const NEWG=["pus","ab","la","ar","sr","bc","rc","hc","sp","rf","tri","sq","pl","bo3","ci6","lt","lt7","lo","ng","pe"];for(const id of NEWG){GRP[id]=id;HEAD[id]=id}
 const ENM={a:"Dita 20mm · opzione A",a2:"Dita 20mm · opzione B",e:"Repeaters 60%",g:"Trazioni max",h:"Trazioni ripetizioni",h2:"Trazioni ripetizioni",i:"Rematore basso",j:"Push-up"};
-const GALL={a:["Dita 20mm (opzioni A e B)"],e:["Repeaters 60%"],g:["Trazioni max","Trazioni ripetizioni (A e B)"],i:["Rematore basso"],j:["Push-up"]};
+const GALL={a:["Dita 20mm (opzioni A e B)"],e:["Repeaters 60%"],g:["Trazioni max","Trazioni ripetizioni"],i:["Rematore basso"],j:["Push-up"]};
 for(const id of NEWG){ENM[id]=LIBS[id].n;GALL[id]=[LIBS[id].n]}
-function learn(){const now=Date.now(),L=(S.adjlog||[]).filter(z=>!z.x&&!z.u&&now-z.t<=14*864e5),out={};
- for(const g of new Set(L.map(z=>GRP[z.id]))){const a=L.filter(z=>GRP[z.id]==g),up=a.filter(z=>z.d>0),dn=a.filter(z=>z.d<0),wks=q=>new Set(q.map(z=>z.c+"|"+z.w)).size;
-  const U=up.length>=2&&wks(up)>=2&&up.length>dn.length,D=dn.length>=2&&wks(dn)>=2&&dn.length>up.length;
-  if(U||D){const q=U?up:dn;out[g]={dir:U?1:-1,n:q.length,last:q.at(-1).id}}}
+const testOf=id=>id=="a2"?"a":id=="h2"?"h":["a","e","g","h","i","j"].includes(id)?id:null;
+function netAdj(id,w){const c=cycStart()||"";return hw(w)&&!(S.home.inc||{})[id]&&id!="run"?((S.hadj||{})[id]||0):adjSum(id,w,c)}
+function learn(){const lim=new Date();lim.setDate(lim.getDate()-21);const l0=isoD(lim),out={},m=new Map();
+ for(const e of (S.diary||[]))if(typeof e.aj=="number"&&!e.u&&GRP[e.ex]&&e.d>=l0)m.set(e.d+"|"+e.ex,e);
+ const all=[...m.values()].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:(x.t||"")<(y.t||"")?-1:1);
+ for(const x of new Set(all.map(e=>e.ex))){const v=all.filter(e=>e.ex==x&&e.aj!==0);if(!v.length)continue;
+  const dir=Math.sign(v.at(-1).aj);let k=v.length;while(k>0&&Math.sign(v[k-1].aj)==dir)k--;const q=v.slice(k),nd=new Set(q.map(e=>e.d)).size;
+  if(nd>=2){const a=q.map(e=>Math.abs(e.aj)).sort((p,r)=>p-r),g=GRP[x],lv=q.at(-1),cur=out[g];
+   if(!cur||(lv.d+(lv.t||""))>cur.lt)out[g]={dir,n:nd,step:Math.min(2,Math.max(1,a[Math.floor(a.length/2)])),last:x,lt:lv.d+(lv.t||"")}}}
  return out}
-function applyBump(g,dir){S.bump=S.bump||{};S.adjx=S.adjx||{};S.bump[g]=(S.bump[g]||0)+dir;S.bumpT=lastTest()||"";
- for(const z of S.adjlog)if(GRP[z.id]==g&&!z.x)z.u=1;
+function applyBump(g,dir){const st=Math.abs(dir),sg=Math.sign(dir);S.bump=S.bump||{};S.adjx=S.adjx||{};S.bump[g]=(S.bump[g]||0)+dir;S.bumpT=lastTest()||"";
+ for(const z of S.adjlog)if(GRP[z.id]==g&&!z.x)z.u=1;for(const e of S.diary)if(GRP[e.ex]==g&&typeof e.aj=="number")e.u=1;
  for(const k of Object.keys(GRP))if(GRP[k]==g)S.adjx[k]=[];
- S.hist.push({d:isoD(new Date()),id:HEAD[g],kind:dir>0?"easy":"hard",step:dir,txt:(dir>0?"+1":"−1")+" passo di carico su "+GALL[g].join(", "),st:"attiva",g});save()}
+ S.hist.push({d:isoD(new Date()),id:HEAD[g],kind:sg>0?"easy":"hard",step:dir,txt:(sg>0?"+":"−")+st+(st==1?" passo":" passi")+" di carico su "+GALL[g].join(", "),st:"attiva",g});save()}
 function revertBump(g){delete S.bump[g];for(const x of S.hist)if(x.g==g&&x.st=="attiva")x.st="annullata";save()}
 const TA=()=>T.filter(t=>S.act[t[0]]!==false);
 const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
@@ -558,9 +563,9 @@ function applyAdj(id,v,step,lt){if(S.adj[id])revertAdj(id,"sostituita");
  S.hist.push({d:isoD(new Date()),id,kind:v,step,lt,txt:ch.map(dtxt).join("; "),st:"attiva"});
  S.adj[id]={cs:cycStart(),step,kind:v,ch,hi:S.hist.length-1};save()}
 const ktxt=x=>x.kind=="snooze"?"proposta ("+ktxt({...x,kind:x.sk})+")":x.kind=="stall"?"stallo, passo "+x.step:x.kind=="easy"?"esercizio troppo facile":x.kind=="hard"?"esercizio troppo difficile":"cautela";
-function lrnHtml(g){const LN=learn()[g],b=(S.bump||{})[g],sn=!!LN&&S.hist.some(x=>x.kind=="snooze"&&x.g==g&&x.lt==(lastTest()||""));let h="";
+function lrnHtml(g,o){o=o||{p:1,b:1};const LN=o.p?learn()[g]:null,b=o.b?(S.bump||{})[g]:0,sn=!!LN&&S.hist.some(x=>x.kind=="snooze"&&x.g==g&&x.lt==(lastTest()||""));let h="";
  if(sn)h+='<div class="mut">Proposta rimandata fino al prossimo test.</div>';
- if(LN&&!sn)h+=`<div class="lrn">Hai trovato l’esercizio ${ENM[LN.last]} troppo ${LN.dir>0?"facile":"difficile"} (${LN.n} volte in due settimane). Propongo di ${LN.dir>0?"aumentare":"ridurre"} stabilmente di un passo i carichi di tutti gli esercizi simili (${GALL[g].join(", ")}), fino al prossimo test. I tuoi + e − su questi esercizi sono azzerati.<br><button class="small" data-bp="${g}|${LN.dir}">Applica fino al prossimo test</button> <button class="small xb" aria-label="Rimanda la proposta" data-snzg="${g}|${LN.dir}"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6L34 34M34 6L6 34"/></svg></button></div>`;
+ if(LN&&!sn)h+=`<div class="lrn">Hai trovato l’esercizio ${ENM[LN.last]} troppo ${LN.dir>0?"facile":"difficile"} (${LN.n} sedute in tre settimane). Propongo di ${LN.dir>0?"aumentare":"ridurre"} stabilmente di ${LN.step==1?"un passo":LN.step+" passi"} i carichi di tutti gli esercizi simili (${GALL[g].join(", ")}), fino al prossimo test. I tuoi + e − su questi esercizi sono azzerati.<br><button class="small" data-bp="${g}|${LN.dir*LN.step}">Applica fino al prossimo test</button> <button class="small xb" aria-label="Rimanda la proposta" data-snzg="${g}|${LN.dir*LN.step}"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6L34 34M34 6L6 34"/></svg></button></div>`;
  if(b)h+=`<div class="gold">Modifica stabile attiva: ${b>0?"+":"−"}${Math.abs(b)} ${Math.abs(b)==1?"passo":"passi"} di carico su ${GALL[g].join(", ")}.</div><button class="small" data-bpu="${g}">Annulla modifica stabile</button>`;
  return h}
 const nmX=id=>{const t=T.find(z=>z[0]==id);return t?nmC(t):(LIBS[id]?LIBS[id].n:id)};
@@ -574,9 +579,9 @@ function bilancio(){const n=weeksSince();if(n===null||n<8)return"";const c=cycSt
   return `<div class="note" style="margin:4px 0"><b style="font-size:inherit">${p[1]}</b>: ${t}</div>`}).join("");
  return `<div class="cmp"><b>${n>8?"Bilancio del ciclo concluso":"Bilancio del ciclo (settimana 8)"}</b><p class="sub" style="margin:2px 0 4px">Ciclo partito il ${dfmt(cycStart())}${lastTest()?" · ultimo test: "+dfmt(lastTest()):""}.</p>${rows}<div class="mut">Per ricominciare: registra i nuovi test (il ciclo riparte da solo) oppure premi Ricomincia ciclo. Le modifiche stabili del coach si azzerano con il nuovo test.</div><button class="small" id="bil-t">Aggiungi il test di oggi</button> <button class="small" id="bil-r">Ricomincia ciclo da oggi</button></div>`}
 function exSect(){let h="";
- for(const id of NEWG){if(!libOn(id))continue;let c=lrnHtml(id);const I=lastRaw("i"),m=num(S.lift[id]);
+ for(const id of NEWG){if(!libOn(id))continue;const g=GRP[id],LN=learn()[g],ld=["a","e","g","i","j"].includes(g)?null:NEWG.find(x=>GRP[x]==g&&libOn(x));let c=lrnHtml(g,{p:LN&&LN.last==id,b:ld==id});const I=lastRaw("i"),m=num(S.lift[id]);
   if(c)h+=`<div class="cmp"><b>${LIBS[id].n}</b>${c}</div>`}
- return h?'<h2 class="h2">Esercizi</h2>'+h:""}
+ return h}
 function priNote(){try{const FR=effTheme()==4,t=(i,f)=>FR?f:i,DAY=864e5,td=today0().getTime(),cand=[];
  if(S.home||S.rip)return null;
  const lg0=(S.diary||[]).filter(e=>e.gi!=null&&e.d).map(e=>e.d).sort().at(-1);if(lg0&&(td-day0(lg0).getTime())/DAY>28&&!(S.cycStart&&S.cycStart>lg0))return null;
@@ -609,7 +614,7 @@ function coachNote(){try{const FR=effTheme()==4,t=(i,f)=>FR?f:i,DAY=864e5,td=tod
   else if(act==0)c="";
   else c=t("La costanza cala: hai fatto sedute solo in "+act+" delle ultime "+nw+" settimane.","La régularité baisse : séances seulement sur "+act+" des "+nw+" dernières semaines.");
   if(span>=42){const mn=(a,b)=>lg.filter(e=>{const x=(td-day0(e.d).getTime())/DAY;return x>=a&&x<b}).reduce((s,e)=>s+(e.m||10),0),r=mn(0,21),o=mn(21,42);
-   if(o>0){const q=r/o;c+=" "+(q>1.15?t("Il volume di allenamento è salito rispetto alle tre settimane precedenti.","Le volume d’entraînement a augmenté par rapport aux trois semaines précédentes."):q<.85?t("Il volume di allenamento è calato rispetto alle tre settimane precedenti"+((S.home||S.rip||wk(curW()).k==3)?" (ma questa è una settimana di scarico).":"."),"Le volume d’entraînement a baissé par rapport aux trois semaines précédentes"+((S.home||S.rip||wk(curW()).k==3)?" (mais c’est une semaine de décharge).":".")):t("Il volume di allenamento è stabile.","Le volume d’entraînement est stable."))}}
+   if(o>0){const q=r/o;c+=" "+(q>1.15?t("Il volume di allenamento è salito rispetto alle tre settimane precedenti.","Le volume d’entraînement a augmenté par rapport aux trois semaines précédentes."):q<.85?t("Il volume di allenamento è calato rispetto alle tre settimane precedenti"+(S.rip?" (ma questa è una settimana di scarico).":"."),"Le volume d’entraînement a baissé par rapport aux trois semaines précédentes"+(S.rip?" (mais c’est une semaine de décharge).":".")):t("Il volume di allenamento è stabile.","Le volume d’entraînement est stable."))}}
   if(c.trim())P1.push(c)}
  {const cl=(S.diary||[]).filter(e=>e.gi!=null&&e.d).map(e=>e.d).sort().at(-1);
   if(cl&&!S.rip&&!S.home&&(td-day0(cl).getTime())/DAY>28&&!(S.cycStart&&S.cycStart>cl))P1.push(t("Non risultano sedute di arrampicata da più di 4 settimane: conviene rientrare con una settimana di scarico e poi iniziare un nuovo ciclo.","Aucune séance d’escalade enregistrée depuis plus de 4 semaines : mieux vaut reprendre avec une semaine de décharge, puis commencer un nouveau cycle.")+'<br><button class="small" id="rientro" style="color:#000;border:2px solid #000;background:transparent;margin-top:8px">'+t("OK facciamolo","OK, on y va")+'</button>')}
@@ -621,7 +626,7 @@ function confronto(){
  let h='<section class="card c-fd coach" style="padding-bottom:14px"><h2 class="h2" style="font-size:19px;margin:10px 0 6px">Allenatore virtuale</h2>'+coachNote()+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button id="hometg" class="small tgb'+(S.home?" on":"")+'">'+(S.home?"Torno in palestra":"Settimana in casa")+'</button><button id="riptg" class="small tgb'+(S.rip?" on":"")+'">'+(S.rip?"Mi sento bene":"Settimana di ripresa")+'</button></div>'+(S.home?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, esercizi adattati all’assenza di palestra e strumenti.</p>':S.rip?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, volume e carichi ridotti come in una settimana di scarico.</p>':"")+'<p class="sub" id="cmsg" style="font-weight:600;margin:0 0 4px"></p>'+bilancio();
  if(!S.tests.length)return h+"</section>";
  const tgt={};for(const [id] of CMP)if(S.act[id]!==false&&!tgt[GRP[id]])tgt[GRP[id]]=id;
- for(const [id,b0,k] of CMP){if(S.act[id]===false)continue;const lh=()=>tgt[GRP[id]]==id?lrnHtml(GRP[id]):"";const b=DEFBD[id]??b0,t=T.find(z=>z[0]==id),s=ser(t),act=S.adj[id];
+ for(const [id,b0,k] of CMP){if(S.act[id]===false)continue;const lh=()=>{const g=GRP[id],LN=learn()[g],to=LN?testOf(LN.last):null,at=to&&S.act[to]!==false?to:tgt[g];return lrnHtml(g,{p:LN&&at==id&&to,b:tgt[g]==id})};const b=DEFBD[id]??b0,t=T.find(z=>z[0]==id),s=ser(t),act=S.adj[id];
   h+=`<div class="cmp"><b>${nmC(t)}</b>`;
   if(s.length<2){h+='<div class="mut">Servono almeno due test.</div>'+lh()+'</div>';continue}
   const L=s.at(-1),P=s.at(-2),d=L.v-P.v,rel=P.v?d/P.v*100:0,m=k=="rel"?rel:d,v=m>b?"up":m<-b?"down":"stall",days=Math.round((day0(L.d)-day0(P.d))/864e5),sg=d>0?"+":d<0?"−":"";
@@ -629,16 +634,16 @@ function confronto(){
   h+=` <span class="mut">${dfmt(P.d)} a ${dfmt(L.d)}: ${cfm(t,P)} a ${cfm(t,L)} (${dt}; soglia ±${b}${k=="rel"?"%":" rip."})</span>`;
   h+=`<div class="vl"><span class="verdict ${v=="up"?"up":v=="down"?"dn":"gold"}">${v=="up"?"Miglioramento":v=="down"?"Peggioramento":"Stallo"}</span>${v=="up"?"<span>Nessuna modifica.</span>":""}</div>`;if(v!="up"){const PN=priNote();if(PN&&PN.id==id)h+=`<div class="pri" style="margin-top:6px">${PN.text}</div>`}
   if(days<42)h+=`<div class="mut">Intervallo di ${days} giorni (meno di 6 settimane): confronto poco affidabile.</div>`;
-  let step=1;
+  let step=1,ih="",wn="";
   if(v!="up"){const sn=S.hist.some(x=>x.kind=="snooze"&&x.id==id&&x.lt==L.d);
    if(v=="stall"){const hv=[...S.hist].reverse().find(x=>x.id==id&&x.kind=="stall"&&x.st!="annullata");step=hv&&hv.lt==P.d?2:1;
-    if(!sn)h+=`<div>Controlla sonno, alimentazione, fatica e condizioni dei test. Proposta, passo ${step} (${step==1?"leggero: +1 serie per tutto il ciclo":"più pesante: cambio di zona di ripetizioni e intensità"}):</div>`}
-   else{if(!sn)h+='<div>Proposta cauta (−1 serie, −10% della %, nessun incremento) e un mini-test dopo 1–2 settimane: aggiungi una data nella scheda Test.</div>';
-    if(s.length>2){const o=s.at(-3);const dd=P.v-o.v,mm=k=="rel"?(o.v?dd/o.v*100:0):dd;if(mm<-b)h+='<div class="dn">Calo ripetuto in due confronti: riduci il volume del 30–50% per 1–2 settimane e parlane con un allenatore o un fisioterapista; con dolore alle dita fermati.</div>'}}
+    if(!sn)ih=`Controlla sonno, alimentazione, fatica e condizioni dei test. Proposta, passo ${step} (${step==1?"leggero: +1 serie per tutto il ciclo":"più pesante: cambio di zona di ripetizioni e intensità"}):`}
+   else{if(!sn)ih='Proposta cauta (−1 serie, −10% della %, nessun incremento) e un mini-test dopo 1–2 settimane: aggiungi una data nella scheda Test.';
+    if(s.length>2){const o=s.at(-3);const dd=P.v-o.v,mm=k=="rel"?(o.v?dd/o.v*100:0):dd;if(mm<-b)wn='<div class="dn">Calo ripetuto in due confronti: riduci il volume del 30–50% per 1–2 settimane e parlane con un allenatore o un fisioterapista; con dolore alle dita fermati.</div>'}}
    const pr=proposal(id,v,step).map(c=>({...c,from:baseOf(id,c.pid,c.key)})).filter(c=>c.from!==c.to);
-   if(sn&&pr.length)h+='<div class="mut">Proposta rimandata fino al prossimo test.</div>';
-   else{if(pr.length)h+=`<div class="mut">${pr.map(dtxt).join(" · ")}</div>`;
-   if(pr.length&&(!act||act.step!=step||act.kind!=v))h+=`<button class="small" data-ap="${id}|${v}|${step}|${L.d}">Applica proposta${act?" (sostituisce la modifica attiva)":""}</button><button class="small xb" aria-label="Rimanda la proposta" data-snz="${id}|${v}|${step}|${L.d}"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6L34 34M34 6L6 34"/></svg></button>`}}
+   if(sn&&pr.length)h+='<div class="mut">Proposta rimandata fino al prossimo test.</div>';if(sn&&wn)h+=wn;
+   else{if(ih)h+=`<div>${ih}${pr.length?` <span class="mut">${pr.map(dtxt).join(" · ")}</span>`:""}</div>`;else if(pr.length)h+=`<div class="mut">${pr.map(dtxt).join(" · ")}</div>`;
+   if(pr.length&&(!act||act.step!=step||act.kind!=v))h+=`<button class="small" data-ap="${id}|${v}|${step}|${L.d}">Applica proposta${act?" (sostituisce la modifica attiva)":""}</button><button class="small xb" aria-label="Rimanda la proposta" data-snz="${id}|${v}|${step}|${L.d}"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6L34 34M34 6L6 34"/></svg></button>`;h+=wn}}
   if(act)h+=`<div class="gold">Modifica attiva (${act.kind=="stall"?"stallo, passo "+act.step:"cautela"}): ${act.ch.map(dtxt).join("; ")}</div><button class="small" data-un="${id}">Annulla modifica</button>`;
   h+=lh()+"</div>"}
  const hs=S.hist.slice(-8).reverse();
@@ -686,7 +691,7 @@ function bindSto(){
   if((weeksSince()||0)>8){$("#cmsg").textContent="Il ciclo di 8 settimane è concluso: premi prima Ricomincia ciclo (scheda Allenamento), poi applica la modifica.";return}
   applyAdj(id,v,+st,lt);go("home")});
  document.querySelectorAll("[data-snz]").forEach(b=>b.onclick=()=>{const [id,v,st,lt]=b.dataset.snz.split("|"),pr=proposal(id,v,+st).map(c=>({...c,from:baseOf(id,c.pid,c.key)})).filter(c=>c.from!==c.to);S.hist.push({d:isoD(new Date()),id,kind:"snooze",sk:v,step:+st,lt,txt:pr.map(dtxt).join("; "),st:"rimandata"});save();go("home")});
- document.querySelectorAll("[data-snzg]").forEach(b=>b.onclick=()=>{const [g,d]=b.dataset.snzg.split("|");S.hist.push({d:isoD(new Date()),id:HEAD[g],kind:"snooze",sk:+d>0?"easy":"hard",step:+d,g,lt:lastTest()||"",txt:(+d>0?"+1":"−1")+" passo di carico su "+GALL[g].join(", "),st:"rimandata"});save();go("home")});
+ document.querySelectorAll("[data-snzg]").forEach(b=>b.onclick=()=>{const [g,d]=b.dataset.snzg.split("|");S.hist.push({d:isoD(new Date()),id:HEAD[g],kind:"snooze",sk:+d>0?"easy":"hard",step:+d,g,lt:lastTest()||"",txt:(+d>0?"+":"−")+Math.abs(+d)+(Math.abs(+d)==1?" passo":" passi")+" di carico su "+GALL[g].join(", "),st:"rimandata"});save();go("home")});
  document.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{revertAdj(b.dataset.un,"annullata");save();go("home")});
  document.querySelectorAll("[data-bp]").forEach(b=>b.onclick=()=>{const [g,d]=b.dataset.bp.split("|");applyBump(g,+d);go("home")});
  document.querySelectorAll("[data-bpu]").forEach(b=>b.onclick=()=>{revertBump(b.dataset.bpu);go("home")});
@@ -931,13 +936,13 @@ function coachHtml(){return '<details class="acc"><summary>Come ragiona l’Alle
  +'<li>Confronto: per ogni test attivo si confrontano gli ultimi due risultati. Se tra i due passano meno di 6 settimane il confronto è segnalato come poco affidabile (limite di progetto; Lattice indica almeno 8 settimane).</li>'
  +'<li>Ritmo: con almeno tre test si confronta la variazione per settimana dell’ultimo intervallo con quella del precedente. Oltre il 30% di differenza conta come più veloce o più lento, e solo per i test già in miglioramento prima.</li>'
  +'<li>Costanza: compare con almeno 4 giorni registrati e 21 giorni dalla prima seduta. Guarda fino a 6 blocchi di 7 giorni da oggi, esclusa la sessione fisio. Regolare: almeno 2 giorni in ogni blocco. Costante: almeno un giorno in ogni blocco. Con un blocco vuoto la nota diventa più cauta.</li>'
- +'<li>Volume: con almeno 42 giorni di storia si confrontano i minuti registrati delle ultime tre settimane con le tre precedenti. Oltre il 15% in più o in meno viene segnalato (10 minuti dove manca la durata). Nelle settimane di scarico, in casa o di ripresa il calo è segnalato come atteso.</li>'
+ +'<li>Volume: con almeno 42 giorni di storia si confrontano i minuti registrati delle ultime tre settimane con le tre precedenti. Oltre il 15% in più o in meno viene segnalato (10 minuti dove manca la durata). Nella settimana di ripresa il calo è segnalato come atteso.</li>'
  +'<li>Rientro: dopo più di 28 giorni senza salite registrate propone una settimana di scarico e poi un nuovo ciclo. Non compare in settimana in casa o di ripresa.</li>'
  +'<li>Flash: se negli ultimi 56 giorni hai flashato almeno 3 salite di un grado e almeno il 60% di quelle di quel grado, suggerisce di lavorare sul grado successivo.</li>'
  +'<li>Priorità: tra i test in stallo o in calo, con almeno 4 settimane tra gli ultimi due, indica quello con la variazione peggiore rispetto alla soglia, per settimana. Guarda le sedute registrate dell’esercizio negli ultimi 28 giorni: con meno di 4 consiglia di dargli più spazio, con 4 o più di controllare recupero e carico complessivo. Non compare in settimana in casa o di ripresa. Se non registri tutte le sedute, il consiglio non è affidabile.</li>'
  +'<li>Proposte per lo stallo: passo 1 = +1 serie per tutto il ciclo; passo 2 (se il test precedente aveva già dato una proposta di stallo non annullata e il test è ancora in stallo) = cambio di zona di ripetizioni e intensità, con valori diversi per esercizio.</li>'
  +'<li>Proposte per il calo: −1 serie, −10% della percentuale, incremento a 0 e un mini-test dopo 1–2 settimane. Con due cali di fila compare l’avviso di ridurre il volume del 30–50% per 1–2 settimane e di sentire un allenatore o un fisioterapista: l’intervallo è una mia scelta, sovrapposto a quelli di Bell et al. citati nelle Fonti.</li>'
- +'<li>Passo stabile: se premi + (o −) almeno 2 volte su esercizi dello stesso gruppo, in almeno 2 settimane diverse entro 14 giorni, e più volte in una direzione che nell’altra, propone di cambiare di un passo i carichi del gruppo fino al prossimo test.</li>'
+ +'<li>Passo stabile: conta solo quando spunti un esercizio con + o − applicati (+ = troppo facile, − = troppo difficile); premere + o − senza fare l’esercizio non conta. I voti si contano esercizio per esercizio. Se in almeno 2 giorni diversi degli ultimi 21 giorni hai fatto lo stesso esercizio con lo stesso segno, e dopo non con il segno opposto, propone di cambiare il suo carico fino al prossimo test, di un numero di passi pari al tuo + o − tipico (al massimo 2). Il passo vale per l’esercizio; fanno eccezione Dita 20mm opzioni A e B, e Trazioni max con Trazioni ripetizioni, che condividono lo stesso test e si muovono insieme. Il consiglio compare sotto il test dell’esercizio che lo ha generato (Trazioni max sotto Trazioni 1RM, Trazioni ripetizioni sotto Trazioni – max ripetizioni, Repeaters sotto Repeaters 60% e così via); gli esercizi della libreria hanno il consiglio nella propria scheda, in fondo alla pagina Risultati. Soglie (2 giorni, 21 giorni, massimo 2 passi) e raggruppamenti sono scelte di progetto, senza una fonte verificata.</li>'
  +'<li>La X accanto a Applica proposta: nasconde la proposta fino al prossimo test e la registra nel Registro modifiche come rimandata.</li>'
  +'<li>Bilancio del ciclo: dalla settimana 8, per ogni esercizio, sedute registrate nel ciclo, carico iniziale e finale, tasti + e − usati.</li>'
  +'<li>Il coach vede solo ciò che registri nel diario e nei test.</li></ul></details>'}
@@ -1010,7 +1015,7 @@ const FRS=[
 ["Controlla sonno, alimentazione, fatica e condizioni dei test. Proposta, passo ","Vérifiez sommeil, alimentation, fatigue et conditions des tests. Proposition, palier "],["(leggero: +1 serie per tutto il ciclo):","(léger : +1 série pour tout le cycle) :"],["(più pesante: cambio di zona di ripetizioni e intensità):","(plus marqué : changement de zone de répétitions et d’intensité) :"],
 ["Un solo test non basta: può essere fatica (un calo da sovraccarico funzionale si recupera in giorni o settimane di riposo). Proposta cauta (−1 serie, −10% della %, nessun incremento) e un mini-test dopo 1–2 settimane: aggiungi una data nella scheda Test.","Un seul test ne suffit pas : ce peut être de la fatigue (une baisse par surcharge fonctionnelle se récupère en jours ou semaines de repos). Proposition prudente (−1 série, −10 % du %, aucune augmentation) et un mini-test après 1–2 semaines : ajoutez une date dans l’onglet Tests."],["Calo ripetuto in due confronti: riduci il volume del 30–50% per 1–2 settimane e parlane con un allenatore o un fisioterapista; con dolore alle dita fermati.","Baisse répétée sur deux comparaisons : réduisez le volume de 30–50 % pendant 1–2 semaines et parlez-en à un entraîneur ou un kinésithérapeute ; en cas de douleur aux doigts, arrêtez."],
 ["Applica proposta","Appliquer la proposition"],[" (sostituisce la modifica attiva)"," (remplace la modification active)"],["Modifica attiva (","Modification active ("],["Annulla modifica stabile","Annuler la modification durable"],["Annulla modifica","Annuler la modification"],[", passo ",", palier "],["stallo","stagnation"],["cautela","prudence"],
-["Hai trovato l’esercizio ","Vous avez trouvé l’exercice "],[" troppo facile ("," trop facile ("],[" troppo difficile ("," trop difficile ("],[" volte in due settimane). Propongo di aumentare stabilmente di un passo i carichi di tutti gli esercizi simili ("," fois en deux semaines). Je propose d’augmenter durablement d’un palier les charges de tous les exercices similaires ("],[" volte in due settimane). Propongo di ridurre stabilmente di un passo i carichi di tutti gli esercizi simili ("," fois en deux semaines). Je propose de réduire durablement d’un palier les charges de tous les exercices similaires ("],["), fino al prossimo test (si azzera quando registri un nuovo test). I tuoi + e − su questi esercizi vengono azzerati.","), jusqu’au prochain test (remis à zéro à l’enregistrement d’un nouveau test). Vos + et − sur ces exercices sont remis à zéro."],["Applica fino al prossimo test","Appliquer jusqu’au prochain test"],["Modifica stabile attiva: ","Modification durable active : "],[" di carico su "," de charge sur "],["(opzioni A e B)","(options A et B)"],["(A e B)","(A et B)"],["passi","paliers"],
+["Hai trovato l’esercizio ","Vous avez trouvé l’exercice "],[" troppo facile ("," trop facile ("],[" troppo difficile ("," trop difficile ("],[" sedute in tre settimane). Propongo di aumentare stabilmente di "," séances en trois semaines). Je propose d’augmenter durablement de "],[" sedute in tre settimane). Propongo di ridurre stabilmente di "," séances en trois semaines). Je propose de réduire durablement de "],["un passo i carichi di tutti gli esercizi simili (","un palier les charges de tous les exercices similaires ("],["2 passi i carichi di tutti gli esercizi simili (","2 paliers les charges de tous les exercices similaires ("],["), fino al prossimo test (si azzera quando registri un nuovo test). I tuoi + e − su questi esercizi vengono azzerati.","), jusqu’au prochain test (remis à zéro à l’enregistrement d’un nouveau test). Vos + et − sur ces exercices sont remis à zéro."],["Applica fino al prossimo test","Appliquer jusqu’au prochain test"],["Modifica stabile attiva: ","Modification durable active : "],[" di carico su "," de charge sur "],["(opzioni A e B)","(options A et B)"],["(A e B)","(A et B)"],["passi","paliers"],
 ["Aggiungi una data per inserire i risultati (anche passate o future).","Ajoutez une date pour saisir les résultats (même passées ou futures)."],["kg, pesati il giorno del test","kg, pesé le jour du test"],["misura del test (cm) · l’altezza viene dal Profilo","mesure du test (cm) · la taille vient du Profil"],["livello da 0 a 4 (4 = obiettivo)","niveau de 0 à 4 (4 = objectif)"],["carico totale (kg)","charge totale (kg)"],["kg sollevati","kg soulevés"],["% altezza (es. 100,6)","% de la taille (ex. 100,6)"],["livello 0–4","niveau 0–4"],
 ["Salvataggio automatico. Lascia vuoti i test non fatti. Per i test in % del peso inserisci il carico totale (peso corporeo + zavorra − scarico); il rematore solo i kg sollevati.","Enregistrement automatique. Laissez vides les tests non faits. Pour les tests en % du poids, saisissez la charge totale (poids de corps + lest − allègement) ; pour le rowing, seulement les kg soulevés."],["Inserisci l’altezza nel Profilo.","Saisissez la taille dans le Profil."],["Valore salvato in precedenza: ","Valeur enregistrée précédemment : "],["rispetto al test precedente: controlla cifre e unità.","par rapport au test précédent : vérifiez chiffres et unités."],["Peso corporeo: variazione oltre il 10% rispetto al test precedente: controlla il valore.","Poids corporel : variation de plus de 10 % par rapport au test précédent : vérifiez la valeur."],["secondi","secondes"],["ripetizioni","répétitions"],
 ["Conferma: riparti da oggi","Confirmer : repartir d’aujourd’hui"],[" · ciclo "," · cycle "],["Progressione","Progression"],["Consolidamento","Consolidation"],["Carico massimo","Charge maximale"],["(carichi del test)","(charges du test)"],["; +1 passo rispetto allo scarico del ciclo 1)","; +1 palier par rapport à la décharge du cycle 1)"],[" Ciclo partito il "," Cycle commencé le "],[" · oggi sei alla settimana "," · vous êtes en semaine "],[" · ciclo concluso: nuovo test e ricomincia il ciclo."," · cycle terminé : nouveau test puis recommencez le cycle."],["Modifiche attive (fino a fine ciclo o al prossimo Ricomincia): ","Modifications actives (jusqu’à la fin du cycle ou au prochain Recommencer) : "],[". Dettagli in fondo a Risultati.",". Détails en bas de Résultats."],
@@ -1134,7 +1139,7 @@ function pastPop(){const L=pastList(),td=isoD(new Date());let id=L.base[0]?L.bas
   if(v("pcm"))e.cm=v("pcm");
   (S.diary=S.diary||[]).push(e);save();closePop();go("diario")}}
 function markDone(id,tm){if((LK()||FUT())&&!tm)return;const vw=selW||curW(),w=tm?curW():vw;const p=plan(vw).find(x=>x[0]==id);if(!p)return;
- (S.diary=S.diary||[]).push({t:new Date().toISOString(),d:isoD(new Date()),ex:id,n:p[1],l:p[3]+(p[5]?" / "+p[5][1]:""),m:(LIBS[id]&&LIBS[id].min)||estMin(p),w,c:cycStart()||"",s:(String(p[2]).match(/(\d+)×(\d+)/)||[0,0])[1]|0,r:(String(p[2]).match(/(\d+)×(\d+)/)||[0,0,0])[2]|0});save();const d=document.getElementById("dt"+id);if(d)d.innerHTML=dotsHtml(id,vw);const rw=document.querySelector('[data-ex="'+id+'"]');if(rw)rw.classList.add("off")}
+ (S.diary=S.diary||[]).push({t:new Date().toISOString(),d:isoD(new Date()),ex:id,n:p[1],l:p[3]+(p[5]?" / "+p[5][1]:""),m:(LIBS[id]&&LIBS[id].min)||estMin(p),w,c:cycStart()||"",s:(String(p[2]).match(/(\d+)×(\d+)/)||[0,0])[1]|0,...(GRP[id]?{aj:netAdj(id,vw)}:{}),r:(String(p[2]).match(/(\d+)×(\d+)/)||[0,0,0])[2]|0});save();const d=document.getElementById("dt"+id);if(d)d.innerHTML=dotsHtml(id,vw);const rw=document.querySelector('[data-ex="'+id+'"]');if(rw)rw.classList.add("off")}
 function removeEx(id,wp){const w=selW||curW();setVis(id,false,w);save();wp.classList.add("gone");const u=document.createElement("div");u.className="undo";u.innerHTML='<button class="small">Annulla</button>';wp.appendChild(u);
  const tm=setTimeout(()=>wp.remove(),3000);u.firstChild.onclick=ev=>{ev.stopPropagation();clearTimeout(tm);S.ev[id].pop();save();go("allen")}}
 function bindSwipe(){document.querySelectorAll(".swr").forEach(wp=>{const r=wp.querySelector(".row"),id=r.dataset.ex;let x0=0,y0=0,dx=0,on=false,lock=null;
