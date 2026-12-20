@@ -281,7 +281,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.11.2</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.11.3</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -316,7 +316,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.11.2";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.11.3";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -1349,7 +1349,7 @@ const SETS={
   count:()=>tock(900,0,.8),
   finish:()=>{[0,.15,.3].forEach(a=>tock(900,a,.85));thud(.55,.8)}}};
 const snd={};["work","rest","prep","count","finish"].forEach(k=>snd[k]=(...a)=>(SETS[effTheme()]||BELLS)[k](...a));
-const secs=t=>{const n=num(String(t).replace(/[^\d,.]/g,""))||60;return Math.round(/[′']|min/.test(t)?n*60:n)};
+function secs(t){const n=num(String(t).replace(/[^\d,.]/g,""))||60;return Math.round(/[′']|min/.test(t)?n*60:n)}
 // costruisce le fasi: d = secondi, null = fase a ripetizioni (si avanza col pulsante)
 function build(o){const S_=o.work===null?[]:[{k:"prep",n:"Preparati",d:10,s:1,h:o.hands?"sx":null}],hs=o.hands?["sx","dx"]:[null];
  for(let s=1;s<=o.sets;s++){
