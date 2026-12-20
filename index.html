@@ -281,7 +281,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.9</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.9.1</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -316,7 +316,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.9";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=13,APPV="2.9.1";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -1151,12 +1151,13 @@ function testShow(t,e){const v=t[0]=="k"?e.v.kc:e.v[t[0]],raw=num(v),bw=num(e.bw
  if(t[3]=="tot")return f1(raw)+" kg";
  if(t[3]=="load")return f1(raw)+" kg";if(t[3]=="sec")return raw+"s";if(t[3]=="rep")return raw+" rip.";return String(raw)}
 const cleanLoad=l=>String(l||"").replace(/ · (zavorra|scarico) [\d,.]+( kg)?/g,"").replace(/ totali/g," ").replace(/ \(stima\)/g,"").replace(/^Corpo libero$/,"").replace(/\s+/g," ").trim();
+const isHold=x=>!!(LIBS[x]&&LIBS[x].kind=="tmr"&&!LIBS[x].rp),holdSec=z=>{const m=String(z.l||"").match(/(\d+)\s*(?:s|″|")(?![a-z])/i);return m?+m[1]:z.r>0?z.r:(LIBS[z.x]&&LIBS[z.x].w)||0};
 function diaryItems(){const it=[];
  for(const e of (S.diary||[]).filter(e=>e.ex!="fi")){const t=T.find(z=>z[0]==e.ex);it.push({kind:"ex",id:e.t,ts:e.t,d:e.d,n:e.ex=="yo"?LIBS.yo.n:e.n,f:t?t[1]:catOf(e.ex),l:e.l,m:e.m??null,x:e.ex,s:e.s||0,r:e.r||0,gi:e.gi,cm:e.cm||""})}
  for(const e of S.tests)for(const t of TA()){if(num(t[0]=="k"?e.v.kc:e.v[t[0]])===null)continue;it.push({kind:"t",id:t[0],ts:e.date+"T00:00:00",d:e.date,n:t[2],f:t[1],l:testShow(t,e),m:TMIN[t[0]]??null})}
- const kgOf=l=>{const m=String(l||"").match(/(\d+(?:[.,]\d+)?)\s*kg/);return m?num(m[1]):0},tmOf=z=>{const m=String(z.l||"").match(/(\d+)\s*minut/);return m?+m[1]:(z.m||0)},sc=z=>z.gi!=null?[z.gi,0,0]:(LIBS[z.x]&&LIBS[z.x].kind=="run")?[tmOf(z),0,0]:[kgOf(z.l),z.r,z.s],by={};
+ const kgOf=l=>{const m=String(l||"").match(/(\d+(?:[.,]\d+)?)\s*kg/);return m?num(m[1]):0},tmOf=z=>{const m=String(z.l||"").match(/(\d+)\s*minut/);return m?+m[1]:(z.m||0)},secOf=holdSec,sc=z=>z.gi!=null?[z.gi,0,0]:(LIBS[z.x]&&LIBS[z.x].kind=="run")?[tmOf(z),0,0]:isHold(z.x)?[z.s*secOf(z),0,0]:kgOf(z.l)>0?[kgOf(z.l),z.r,z.s]:[0,z.s*z.r,0],by={};
  for(const z of it.filter(z=>z.kind=="ex").sort((a,b)=>a.ts.localeCompare(b.ts)))(by[z.x]=by[z.x]||[]).push(z);
- for(const k in by){const a=by[k];if(a.length<2||(LIBS[k]&&LIBS[k].kind=="yoga"))continue;let b=a[0];for(const z of a){const p=sc(z),q=sc(b);if(p[0]>q[0]||(p[0]==q[0]&&(p[1]>q[1]||(p[1]==q[1]&&p[2]>q[2]))))b=z}b.best=1}
+ for(const k in by){const a=by[k];if(a.length<2||(LIBS[k]&&LIBS[k].kind=="yoga"))continue;let b=a[0];for(const z of a){const p=sc(z),q=sc(b);if(p[0]>q[0]||(p[0]==q[0]&&(p[1]>q[1]||(p[1]==q[1]&&p[2]>q[2]))))b=z}if(b.gi!=null||sc(b).some(x=>x>0))b.best=1}
  return it.sort((a,b)=>b.d.localeCompare(a.d)||b.ts.localeCompare(a.ts))}
 function bars(vals,labels,fv,col,hm=150,avg=null,cur=null){const n=vals.length,mx=Math.max(...vals,.0001),W=320,bw=W/n,y0=hm-30,hb=hm-60;let g="";
  vals.forEach((v,i)=>{const hh=Math.round(v/mx*hb),x=i*bw+bw*.15,w=bw*.7;g+=`<rect x="${x}" y="${y0-hh}" width="${w}" height="${v>0?Math.max(hh,2):0}" rx="3" ${cur&&i==n-1?'style="fill:'+cur+'"':'fill="'+col+'"'}${cur&&col.toLowerCase()==THEMES[effTheme()].txt.toLowerCase()&&i<n-1?' fill-opacity=".55"':""}/>`+(v>0?`<text x="${x+w/2}" y="${y0-hh-4}" text-anchor="middle" font-size="10" style="fill:var(--txt)">${fv(v)}</text>`:"")+`<text x="${x+w/2}" y="${hm-10}" text-anchor="middle" font-size="9" style="fill:var(--mut)">${labels[i]}</text>`});
@@ -1230,7 +1231,7 @@ function diarioPage(){const it=diaryItems();
  const x='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',yrs=[...new Set(it.map(z=>z.d.slice(0,4)))].sort().reverse();let h="";
  yrs.forEach((y,i)=>{const list=it.filter(z=>z.d.startsWith(y));let last="",b="";
   for(const z of list){if(z.d!==last){last=z.d;b+=`<div class="dh">${dfmt(z.d)}</div>`}
-   b+=`<div class="dr"${z.kind!="t"&&z.x=="yo"?"":` data-cx="${z.kind=="t"?"t:"+z.id:z.x}"`}><span class="dbar" style="background:${CATS[z.f][1]}"></span><div class="dm${z.cm?" wrap":""}">${z.kind=="t"?'<i class="tlb">TEST</i>':""}<b>${(z.n||"").replace(/ con manubr\w+| \(manubr\w+\)/g,"")}</b>${z.best?'<i class="stg">★</i>':""}<span>${(cleanLoad(z.l)+(z.kind=="ex"&&z.s&&z.r&&!/×/.test(z.l||"")?" · "+z.s+"×"+z.r:"")).replace(/^ · /,"")}</span>${z.cm?'<br><span class="cmt">'+esc(z.cm)+'</span>':""}</div><em></em><button class="dx" aria-label="Elimina" data-dx="${z.kind}" data-i="${z.id}" data-d="${z.d}" data-t="${z.id}">${x}</button></div>`}
+   b+=`<div class="dr"${z.kind!="t"&&z.x=="yo"?"":` data-cx="${z.kind=="t"?"t:"+z.id:z.x}"`}><span class="dbar" style="background:${CATS[z.f][1]}"></span><div class="dm${z.cm?" wrap":""}">${z.kind=="t"?'<i class="tlb">TEST</i>':""}<b>${(z.n||"").replace(/ con manubr\w+| \(manubr\w+\)/g,"")}</b>${z.best?'<i class="stg">★</i>':""}<span>${z.kind=="ex"&&isHold(z.x)&&z.s&&holdSec(z)?z.s+"×"+holdSec(z)+"s":(cleanLoad(z.l)+(z.kind=="ex"&&z.s&&z.r&&!/×/.test(z.l||"")?" · "+z.s+"×"+z.r:"")).replace(/^ · /,"")}</span>${z.cm?'<br><span class="cmt">'+esc(z.cm)+'</span>':""}</div><em></em><button class="dx" aria-label="Elimina" data-dx="${z.kind}" data-i="${z.id}" data-d="${z.d}" data-t="${z.id}">${x}</button></div>`}
   h+=`<details class="ydet"${i==0?" open":""}><summary><b>${y}</b><em>${list.length} log</em></summary><div class="dl">${b}</div></details>`});
  return bkHtml()+h+statsHtml(it)+bkFoot()}
 let PEND=0;
