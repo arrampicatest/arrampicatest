@@ -281,7 +281,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.10.1</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.10.2</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -316,7 +316,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.10.1";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.10.2";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -739,7 +739,7 @@ function homeX(rows,all,w){const inc=S.home.inc||{},o=[],cas=["cas","Coso antist
  return abS?o.map(q=>{if(q[0]!="pl")return q;const z=q.slice();z[6]="Ab wheel";return z}):o}
 const ORD1={g:[0,0],h:[0,1],lo:[0,2],ng:[0,3],pe:[0,4],a:[1,0],lt:[1,1],lt7:[1,2],e:[2,0]},
  ordSeq=id=>{const k=(S.ord||[]).indexOf(id);if(k>=0)return 1000+k;const l=Object.keys(S.lib||{}).indexOf(id);return l>=0?l:-5},
- ordRank=id=>CLIMB[id]?[3,0]:ORD1[id]||[LIBS[id]&&LIBS[id].kind=="cu"?5:4,ordSeq(id)],
+ ordRank=id=>CLIMB[id]?[3,0]:id=="bo3"?[3,1]:id=="ci6"?[3,2]:ORD1[id]||[LIBS[id]&&LIBS[id].kind=="cu"?5:4,ordSeq(id)],
  ordTouch=id=>{S.ord=(S.ord||[]).filter(x=>x!=id);S.ord.push(id)};
 function plan(w=selW||curW()){const r=plan0(w).filter(p=>exVis(p[0],w)).map((p,i)=>[p,i]).sort((a,b)=>{const x=ordRank(a[0][0]),y=ordRank(b[0][0]);return x[0]-y[0]||x[1]-y[1]||a[1]-b[1]}).map(x=>x[0]);return hw(w)?homeX(r,plan0(w),w):r}
 const MOT=["Costanza batte intensità: una sessione fatta vale più di una perfetta rimandata.","Piccoli passi ogni settimana: è così che cambiano i numeri.","Riposare fa parte dell’allenamento.","Oggi basta fare la sessione, anche senza record.","Il progresso è lento, ma nel diario si vede.","Tecnica prima del carico.","Un esercizio alla volta.","Il test di oggi è la base di domani.","Regolarità prima di tutto: il resto viene da sé.","Ogni serie conta, anche l’ultima.","Non serve dare il massimo ogni giorno: serve tornare.","Un buon allenamento è quello che riesci a ripetere.","Meglio una sessione corta che nessuna sessione.","La fatica buona è diversa dal dolore: ascolta le sensazioni.","La progressione è un percorso, non una gara.","La pazienza è un esercizio come gli altri.","Il record più importante è la costanza.","Un giorno alla volta, una via alla volta.","Concentrati sul gesto: il numero segue.","Anche una pausa fatta bene è un passo avanti."],
@@ -794,7 +794,7 @@ function cycUI(w){const W=wk(w),c=S.cyc,d=cycStart(),n=weeksSince(),z=isW0(),T=i
  if(d)h+=z?` Il ciclo parte lunedì ${dfmt(isoD(cycAnc()))}: fino ad allora vale la settimana 0, con gli stessi esercizi e carichi della 1.`:` Ciclo partito il ${dfmt(d)}${S.home?" · settimana in casa":S.rip?" · settimana di ripresa":""}${T&&w==8?" · settimana di test: registra i nuovi test e il ciclo riparte da solo; altrimenti riparte lunedì "+dfmt(nextMon())+" con gli stessi valori.":"."}${S.autoR&&S.autoR===S.cycStart&&n<=2?" Ciclo ripartito senza nuovi test: registra i nuovi test appena puoi.":""}`;
  return h+'</p><div class="top acts"><button id="rst" class="small">Ricomincia ciclo</button><button id="hlp" class="small qb" aria-label="Spiegazione">?</button><button id="jpg" class="small" title="Esporta JPG per il telefono e PDF stampabile">Esporta</button></div>'}
 function allen(){const w=selW||curW(),F=farId();
- let h=''+cycUI(w)+adjInfo();const HH={a:'',b:''},TOPX=id=>CLIMB[id]||['a','e','g','h','lt','lt7','lo','ng','pe'].includes(id);
+ let h=''+cycUI(w)+adjInfo();const HH={a:'',b:''},TOPX=id=>CLIMB[id]||['a','e','g','h','lt','lt7','lo','ng','pe','bo3','ci6'].includes(id);
  const PCTX=0;const play=k=>`<button class="pl" data-play="${k}" aria-label="Apri il timer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>`,
   adj=k=>CLIMB[k]||k=="fi"||k=="yo"||(hw(w)&&!HREP.includes(k)&&!(S.home.inc||{})[k]&&k!="run")?"":`<span class="adj">${(hw(w)&&!(S.home.inc||{})[k]&&k!="run"?(S.hadj||{})[k]:adjSum(k,w,cycStart()||""))?`<button data-adj="${k}" data-d="0" aria-label="Valori iniziali">=</button>`:""}<button data-adj="${k}" data-d="-1" aria-label="Troppo difficile">−</button><button data-adj="${k}" data-d="1" aria-label="Troppo facile">+</button></span>`;
  for(const p of plan(w)){const t=[0,catOf(p[0])],far=F&&F.id==p[0];
@@ -1368,7 +1368,7 @@ function exCfg(id,opt){if(id=="run"){const pr=plan().find(x=>x[0]=="run"),mm=par
   return{title:p[1],word:"Serie",sets:n,work:v,rest,info:"tenuta a 90°"}}
  {const L=LIBS[id];if(L&&L.kind=="cu"&&L.cu.m=="t"&&num(L.cu.r)>0){const p=plan().find(x=>x[0]==id),n=Math.max(1,+(String(p[2]).match(/^(\d+)×/)||[0,1])[1]),mt=String(p[2]).match(/rec (\S+)/);return{title:p[1],word:"Serie",sets:n,work:+L.cu.r,rest:mt?secs(mt[1]):0,info:""}}if(L&&(L.kind=="tmr"||L.kind=="tl")){const p=plan().find(x=>x[0]==id),n=+String(p[2]).match(/^(\d+)/)[1],rest=secs(RT(id));
   if(L.rp)return{title:p[1],word:"Serie",sets:n,work:L.w,reps:S.proto[id].r,gap:L.w,rest,info:S.proto[id].r+" rip. da "+L.w+"″"};
-  return L.kind=="tmr"?{title:p[1],word:"Serie",sets:n,work:L.w,rest,info:L.side?L.w+"″ per "+(L.sd||"lato"):"",...(L.side?{hands:true,chg:L.sd?3:5,side:true,sd:L.sd||"lato"}:{})}:{title:p[1],word:"Ripetizione",sets:n,work:L.w,hands:true,chg:3,rest,info:L.w+"″ per mano"}}}
+  return L.kind=="tmr"?{title:p[1],word:"Serie",sets:n,work:L.w,rest,info:L.side?L.w+"″ per "+(L.sd||"lato"):"",...(L.side?{hands:true,chg:5,side:true,sd:L.sd||"lato"}:{})}:{title:p[1],word:"Ripetizione",sets:n,work:L.w,hands:true,chg:3,rest,info:L.w+"″ per mano"}}}
  const p=plan().find(x=>x[0]==id),txt=opt?p[5][0]:p[2],m=txt.match(/(\d+)×([\d–]+)/),key=opt?"a2":id=="h"?"h2":id;
  const sets=m?+m[1]:(S.proto[key]||{s:3}).s,reps=m?m[2]:"",base={title:p[1]+(p[5]?" · "+(opt?"B":"A"):""),word:"Serie",sets,rest:secs((hw(selW||curW())||LIBS[id]&&LIBS[id].kind=="cu")&&/rec (\S+)/.test(txt)?txt.match(/rec (\S+)/)[1]:RT(key,"2′")),info:""};
  if(id=="a"&&!opt)return{...base,work:null,show:reps,hands:true};
