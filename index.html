@@ -292,7 +292,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 2.12</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 2.13</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -327,7 +327,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.12";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=14,APPV="2.13";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -457,7 +457,7 @@ const TA=()=>T.filter(t=>S.act[t[0]]!==false);
 const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
 let page="home";
 const save=()=>{if(LOCK)return;try{cycHook();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const dfmt=d=>d.split("-").reverse().join("/");
+const dfmt=d=>d.split("-").reverse().join("/"),wdn=d=>(effTheme()==4?["dim","lun","mar","mer","jeu","ven","sam"]:["dom","lun","mar","mer","gio","ven","sab"])[new Date(d+"T12:00:00").getDay()];
 const sorted=()=>[...S.tests].sort((a,b)=>a.date<b.date?-1:1);
 const norm=x=>String(x).trim().toLowerCase();
 const same=(a,b)=>norm(a)==norm(b)||(/palm/i.test(a)&&/palm/i.test(b));
@@ -1254,7 +1254,7 @@ function diarioPage(){const it=diaryItems();
  if(!it.length)return bkHtml()+'<p class="sub">Qui compaiono gli esercizi che spunti scorrendo la riga verso sinistra in Allenamento e i test che registri.</p>'+bkFoot();
  const x='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',yrs=[...new Set(it.map(z=>z.d.slice(0,4)))].sort().reverse();let h="";
  yrs.forEach((y,i)=>{const list=it.filter(z=>z.d.startsWith(y));let last="",b="";
-  for(const z of list){if(z.d!==last){last=z.d;b+=`<div class="dh">${dfmt(z.d)}</div>`}
+  for(const z of list){if(z.d!==last){last=z.d;b+=`<div class="dh">${wdn(z.d)} ${dfmt(z.d)}</div>`}
    b+=`<div class="dr"${z.kind!="t"&&z.x=="yo"?"":` data-cx="${z.kind=="t"?"t:"+z.id:z.x}"`}><span class="dbar" style="background:${CATS[z.f][1]}"></span><div class="dm${z.cm?" wrap":""}">${z.kind=="t"?'<i class="tlb">TEST</i>':""}<b>${(z.n||"").replace(/ con manubr\w+| \(manubr\w+\)/g,"")}</b>${z.best?'<i class="stg">★</i>':""}<span>${z.kind=="ex"&&isHold(z.x)&&z.s&&holdSec(z)?z.s+"×"+holdSec(z)+"s":(cleanLoad(z.l)+(z.kind=="ex"&&z.s&&z.r&&!/×/.test(z.l||"")?" · "+z.s+"×"+z.r:"")).replace(/^ · /,"")}</span>${z.cm?'<br><span class="cmt">'+esc(z.cm)+'</span>':""}</div><em></em><button class="dx" aria-label="Elimina" data-dx="${z.kind}" data-i="${z.id}" data-d="${z.d}" data-t="${z.id}">${x}</button></div>`}
   h+=`<details class="ydet"${i==0?" open":""}><summary><b>${y}</b><em>${list.length} log</em></summary><div class="dl">${b}</div></details>`});
  return bkHtml()+h+statsHtml(it)+bkFoot()}
