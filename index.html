@@ -106,7 +106,11 @@ input,select{font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .chip{flex:none;min-width:84px;background:var(--sf2);border-radius:12px;padding:6px 10px}.chip small{display:block;font-size:11px;color:var(--mut)}.chip b{font-size:18px;font-weight:600}
 .chip.hit{background:var(--fz);color:#000}.chip.hit small{color:#000}
-.coach{margin:22px -12px calc(-12px - env(safe-area-inset-bottom,0px))!important;border-radius:28px 28px 0 0!important;padding-bottom:calc(14px + 10px)!important}@media (min-width:421px){.coach{margin-left:-16px!important;margin-right:-16px!important;padding-left:26px!important;padding-right:26px!important}}@media (max-width:420px){.coach{padding-left:20px!important;padding-right:20px!important}}.coach button{border-color:#000;color:#000;margin:4px 0}
+.coach{margin:22px -12px calc(-12px - env(safe-area-inset-bottom,0px))!important;border-radius:28px 28px 0 0!important;padding:0 20px 24px!important}
+.coach .chd{display:flex;justify-content:space-between;align-items:flex-start;padding-top:6px}
+.coach .cot{flex:none;width:44px;height:44px;margin:4px -10px 0 0;padding:0;border:0!important;background:none!important;color:var(--txt);font-size:38px;font-weight:300;line-height:1;display:grid;place-items:center}
+.coach .cbody{display:none}.coach.open .cbody{display:block}
+@media (min-width:421px){.coach{margin-left:-16px!important;margin-right:-16px!important;padding-left:26px!important;padding-right:26px!important}}
 .coach button.tgb{color:var(--txt);border:2px solid var(--txt);background:transparent}.coach button.tgb.on{background:var(--txt);color:var(--fd)}html[data-th="3"] .coach button.tgb.on{color:#000}.coach p.note,.coach #cmsg{color:var(--txt)}
 .coach .verdict{display:inline-block;background:#fff;border-radius:999px;padding:3px 14px;margin:6px 0;font-weight:600}
 .coach .verdict.up{color:#0f6b2c}.coach .verdict.dn{color:#8c0a14}.coach .verdict.gold{color:#000}
@@ -634,8 +638,8 @@ function coachNote(){try{const FR=effTheme()==4,t=(i,f)=>FR?f:i,DAY=864e5,td=tod
   if(hf!=null)P1.push(t("Flashi spesso il "+GR[hf]+": puoi lavorare di più sul "+GR[hf+1]+".","Vous flashez souvent le "+GR[hf]+" : vous pouvez travailler davantage le "+GR[hf+1]+"."))}
  return P1.length?'<p class="cnote" style="margin:0 0 10px;font-size:15px;line-height:1.4">'+P1.join("<br>")+'</p>':""}catch(e){return""}}
 function confronto(){
- let h='<section class="card c-fd coach" style="padding-bottom:14px"><h2 class="h2" style="font-size:19px;margin:10px 0 6px">Allenatore virtuale</h2>'+coachNote()+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button id="hometg" class="small tgb'+(S.home?" on":"")+'">'+(S.home?"Torno in palestra":"Settimana in casa")+'</button><button id="riptg" class="small tgb'+(S.rip?" on":"")+'">'+(S.rip?"Mi sento bene":"Settimana di ripresa")+'</button></div>'+(S.home?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, esercizi adattati all’assenza di palestra e strumenti.</p>':S.rip?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, volume e carichi ridotti come in una settimana di scarico.</p>':"")+'<p class="sub" id="cmsg" style="font-weight:600;margin:0 0 4px"></p>'+bilancio();
- if(!S.tests.length)return h+"</section>";
+ let h='<section class="card c-fd coach" id="coach"><div class="chd"><h2 class="h2" style="font-size:19px;margin:10px 0 6px">Allenatore virtuale</h2><button id="cobt" class="cot" aria-label="Apri">+</button></div>'+coachNote()+'<div class="cbody"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button id="hometg" class="small tgb'+(S.home?" on":"")+'">'+(S.home?"Torno in palestra":"Settimana in casa")+'</button><button id="riptg" class="small tgb'+(S.rip?" on":"")+'">'+(S.rip?"Mi sento bene":"Settimana di ripresa")+'</button></div>'+(S.home?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, esercizi adattati all’assenza di palestra e strumenti.</p>':S.rip?'<p class="note" style="font-size:13px;margin:0 0 8px">Ciclo sospeso, volume e carichi ridotti come in una settimana di scarico.</p>':"")+'<p class="sub" id="cmsg" style="font-weight:600;margin:0 0 4px"></p>'+bilancio();
+ if(!S.tests.length)return h+"</div></section>";
  const tgt={};for(const [id] of CMP)if(S.act[id]!==false&&!tgt[GRP[id]])tgt[GRP[id]]=id;
  for(const [id,b0,k] of CMP){if(S.act[id]===false)continue;const lh=()=>{const g=GRP[id],LN=learn()[g],to=LN?testOf(LN.last):null,at=to&&S.act[to]!==false?to:tgt[g];return lrnHtml(g,{p:LN&&at==id&&to,b:tgt[g]==id})};const b=DEFBD[id]??b0,t=T.find(z=>z[0]==id),s=ser(t),act=S.adj[id];
   h+=`<div class="cmp"><b>${nmC(t)}</b>`;
@@ -659,7 +663,7 @@ function confronto(){
   h+=lh()+"</div>"}
  const hs=S.hist.slice(-8).reverse();
  if(hs.length)h+='<h2 class="h2" style="font-size:17px!important;font-weight:600;margin:18px 0 6px;color:var(--wtx)">Registro modifiche</h2>'+hs.map(x=>`<div class="note" style="margin:4px 0;color:var(--wtx)">${dfmt(x.d)} · ${nmX(x.id)} · ${ktxt(x)}: ${x.txt} · <b>${x.st}</b></div>`).join("");
- return h+exSect()+"</section>"}
+ return h+exSect()+"</div></section>"}
 
 const UNDO=KEY+"-undo";
 function chkBk(p){const er=[];if(!p||typeof p!="object"||Array.isArray(p))return{er:["Il file non è un backup di ArrampicaTest."]};
@@ -1055,7 +1059,11 @@ function frApply(p){const on=effTheme()==4;document.documentElement.lang=on?"fr"
 
 document.addEventListener("click",e=>{if(e.target.id=="hometg")spToggle("home");if(e.target.id=="riptg")spToggle("rip")});
 let LASTPILL=null;const fio="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.style.animationPlayState="running";fio.unobserve(e.target)}},{threshold:.2}):null;const bnc=e=>{e.classList.remove("bo");void e.offsetWidth;e.classList.add("bo")};
-function go(p){if(document.documentElement.dataset.th!=String(effTheme()))applyTheme();homeCheck();who();const pch=page!==p;page=p;expireAdj();navCol();document.querySelectorAll("nav button").forEach(b=>{const was=b.classList.contains("on"),now=b.dataset.p==p;b.classList.toggle("on",now);if(now&&!was&&pch)bnc(b)});$("#view").innerHTML=bkNote()+PAGES[p][1]();$("#view").classList.toggle("lkw",p=="allen"&&LK());$("#view").style.paddingBottom=p=="home"?"6px":"";if(PAGES[p][2])PAGES[p][2]();{const b=$("#bk");if(b)b.onclick=doExport;const x=$("#bkx");if(x)x.onclick=()=>{S.bkDis={lb:S.lastBackup||"",sig:bkSig()};save();go(page)}}{const o=$(".pills .pill.on[data-w]");if(o){const k=o.dataset.w;if(LASTPILL!==null&&LASTPILL!==k)bnc(o);LASTPILL=k}}if(fio)document.querySelectorAll("#view .fill").forEach(f=>{f.style.animationPlayState="paused";fio.observe(f)});frApply(p);if(pch){const v=$("#view");v.classList.remove("pgin");void v.offsetWidth;v.classList.add("pgin")}}
+let coachOpen=false;
+function coachInit(){const c=document.getElementById("coach");if(!c)return;if(coachOpen){c.classList.add("open");const b=document.getElementById("cobt");b.textContent="−";b.setAttribute("aria-label","Chiudi")}}
+function coachSet(o){const c=document.getElementById("coach");if(!c)return;const b=document.getElementById("cobt");coachOpen=o;c.classList.toggle("open",o);b.textContent=o?"−":"+";b.setAttribute("aria-label",o?"Chiudi":"Apri");if(o)c.scrollIntoView({block:"start",behavior:"smooth"})}
+document.addEventListener("click",e=>{if(e.target.closest("#cobt"))coachSet(!coachOpen)});
+function go(p){if(document.documentElement.dataset.th!=String(effTheme()))applyTheme();homeCheck();who();const pch=page!==p;page=p;expireAdj();navCol();document.querySelectorAll("nav button").forEach(b=>{const was=b.classList.contains("on"),now=b.dataset.p==p;b.classList.toggle("on",now);if(now&&!was&&pch)bnc(b)});if(pch)coachOpen=false;$("#view").innerHTML=bkNote()+PAGES[p][1]();$("#view").classList.toggle("lkw",p=="allen"&&LK());$("#view").style.paddingBottom=p=="home"?"6px":"";coachInit();if(PAGES[p][2])PAGES[p][2]();{const b=$("#bk");if(b)b.onclick=doExport;const x=$("#bkx");if(x)x.onclick=()=>{S.bkDis={lb:S.lastBackup||"",sig:bkSig()};save();go(page)}}{const o=$(".pills .pill.on[data-w]");if(o){const k=o.dataset.w;if(LASTPILL!==null&&LASTPILL!==k)bnc(o);LASTPILL=k}}if(fio)document.querySelectorAll("#view .fill").forEach(f=>{f.style.animationPlayState="paused";fio.observe(f)});frApply(p);if(pch){const v=$("#view");v.classList.remove("pgin");void v.offsetWidth;v.classList.add("pgin")}}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.p=="allen")selW=null;go(b.dataset.p)});
 $("#who").onclick=()=>go("std");
 // ---- Allenamento: spunte, rimozioni, aiuto ----
