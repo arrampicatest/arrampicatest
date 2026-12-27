@@ -7,6 +7,20 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-startup-image" href="avvio/1320x2868.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1260x2736.png" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1206x2622.png" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1290x2796.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1179x2556.png" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1284x2778.png" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1170x2532.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1125x2436.png" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1242x2688.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/828x1792.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/1242x2208.png" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/750x1334.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="avvio/640x1136.png" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Arrampicatest">
 <meta name="theme-color" content="#000000">
@@ -255,7 +269,7 @@ html[data-th="4"] .acts button.small:not(.qb){padding-left:clamp(5px,2.6vw,14px)
 @keyframes pvo{to{opacity:0}}@keyframes pvso{to{transform:translateY(100%)}}
 @keyframes pvf{from{opacity:0}to{opacity:1}}@keyframes pvs{from{transform:translateY(100%)}to{transform:none}}
 .popov .wbox{background:#efefef;color:#000;border-radius:28px 28px 0 0;padding:22px 22px calc(52px + env(safe-area-inset-bottom));max-width:none;width:100%;max-height:92vh;overflow:auto;font-size:15px;line-height:1.45}
-.popov .wbox button.pclose{display:block;background:#000;color:#fff;border-color:#000;width:auto;margin:8px auto 0;padding:12px 36px}.popov .wbox .top>button.pclose{margin:0;padding:12px 26px;font-size:inherit}
+.popov .wbox button.pclose{display:block;background:#000;color:#fff;border-color:#000;width:auto;margin:8px auto 0;padding:12px 36px}.popov .wbox .top>button.pclose{margin:0;padding:12px 26px;font-size:13px}
 .hl{margin:0 0 12px;padding-left:18px}.ckp{margin:0 0 14px;font-size:14px;line-height:1.45}.cke{color:#a3121c;font-weight:600}.cke:empty{display:none}.hl li{margin-bottom:8px}
 .addli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(0,0,0,.2)}.adj.lk,#addx.lk{opacity:.3;pointer-events:none}
 .card.cmain{margin-bottom:3px!important}
@@ -342,7 +356,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 5.0</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 5.2</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -377,7 +391,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=16,APPV="5.0";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=16,APPV="5.2";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -575,12 +589,38 @@ async function ckEnc(c,txt){const K=await ckKey(c);let u=new TextEncoder().encod
  const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},K.k,u)),o=new Uint8Array(13+d.length);o[0]=z;o.set(iv,1);o.set(d,13);return ckB64(o)}
 async function ckDec(c,b){const K=await ckKey(c),o=ckUn(b);let u=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:o.subarray(1,13)},K.k,o.subarray(13)));if(o[0]==1)u=await ckPipe(u,new DecompressionStream("gzip"));return new TextDecoder().decode(u)}
 async function ckNet(c,q,o){const K=await ckKey(c),a=window.AbortController?new AbortController():null,t=setTimeout(()=>a&&a.abort(),20000);try{const r=await fetch(CKU+"/b/"+K.id+(q||""),{cache:"no-store",...o,...(a?{signal:a.signal}:{})});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
-async function ckSend(){clearTimeout(ckTm);if(!ckOk()||!ckOn()||LOCK||ckRun)return;const c=CK.c,x=ckTxt(),sg=ckSig(x);if(sg===CK.s){ckErr="";ckDraw();return}
- ckRun=true;let ok=false;try{const d=await ckEnc(c,x),r=await ckNet(c,"",{method:"PUT",body:d,headers:{"content-type":"text/plain"},keepalive:d.length<60000});if(CK&&CK.c===c){CK.s=sg;CK.t=r.t;ckPut()}ckErr="";ok=true}catch(e){ckErr="x"}ckRun=false;ckDraw();if(ok&&ckOn()&&ckSig(ckTxt())!==CK.s)ckSoon()}
+async function ckSend(){clearTimeout(ckTm);if(!ckOk()||!ckOn()||LOCK||ckRun||syAsk||ckErr=="v")return;const c=CK.c,sg=ckS(),us=ckU();if(sg===CK.s){if(ckErr!="d")ckErr="";ckDraw();return}
+ ckRun=true;let ok=false,old=false;try{const d=await ckEnc(c,ckTxt());if(!ckOn()||CK.c!==c)throw 0;CK.o=sg;ckPut();const r=await ckNet(c,CK.t?"?p="+encodeURIComponent(CK.t):"",{method:"PUT",body:d,headers:{"content-type":"text/plain"},keepalive:d.length<60000});if(CK&&CK.c===c){CK.s=sg;CK.u=us;CK.t=r.t;CK.o="";ckPut()}ckErr="";ok=true}catch(e){if(/409/.test(e&&e.message))old=true;else ckErr="x"}ckRun=false;ckDraw();if(old){if(await ckPull())ckSoon()}else if(ok&&ckOn()&&ckS()!==CK.s)ckSoon()}
 function ckSoon(){try{if(!ckOn()||LOCK)return;clearTimeout(ckTm);ckTm=setTimeout(ckSend,4000)}catch(e){}}
-addEventListener("online",()=>ckSoon());document.addEventListener("visibilitychange",()=>{if(ckOn())document.hidden?ckSend():ckSoon()});
+const ckBack=async()=>{if(ckOn()&&await ckPull())ckSoon()};
+addEventListener("online",ckBack);document.addEventListener("visibilitychange",()=>{if(ckOn()){if(document.hidden)ckSend();else{sySkip="";ckBack()}}});
+// ---- Sincronizzazione: CK.t = ora (di Cloudflare) dell'ultima copia condivisa, CK.u = impronta dei dati a quel momento, CK.o = impronta dell'ultimo invio tentato
+const SYX=["off","lastBackup","bkSig","bkDis","welcomed","instSeen","pv","pvOrig","appV","dataV"],syH=(o,x)=>{const z={};Object.keys(o).sort().forEach(k=>{const v=o[k];if(!x.includes(k)&&v!=null&&!(typeof v=="object"&&!Object.keys(v).length))z[k]=v});return ckSig(JSON.stringify(z))},ckS=(o=S)=>syH(o,SYX),ckU=(o=S)=>syH(o,SYX.concat(["theme","vw","cyv","autoR","cycTd"]));
+var syRun=false,syTm=0,syAsk=false,sySkip="";
+const syBusy=()=>!!document.querySelector("#pop:not(.out),#wel")||!cs.hidden||!tEl.hidden||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""),syWait=()=>{clearTimeout(syTm);syTm=setTimeout(ckPull,3000)};
+function syToast(t){const o=document.getElementById("syt");if(o)o.remove();const d=document.createElement("div");d.id="syt";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#efefef;color:#000;border-radius:22px;padding:11px 20px;font-size:14px;font-weight:600;z-index:80;box-shadow:0 4px 18px rgba(0,0,0,.45);text-align:center;width:max-content;max-width:calc(100vw - 32px)";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function syPut(p,t){const y=scrollY,g=page;S=Object.assign({schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]},p);["pvOrig","appV","dataV"].forEach(k=>delete S[k]);normS();CK.t=t;save();CK.s=ckS();CK.u=ckU();CK.o="";ckErr="";ckPut();clearTimeout(ckTm);applyTheme();go(g);scrollTo(0,y)}
+// controlla se online c'e' una copia piu' recente; true = si puo' inviare
+async function ckPull(){clearTimeout(syTm);if(!ckOk()||!ckOn()||LOCK||syRun||syAsk)return false;syRun=true;const c=CK.c;let ok=false;try{
+ const n=(await ckNet(c,"")).copie[0];if(!ckOn()||CK.c!==c)return false;
+ if(!n||CK.t&&n.t<=CK.t)ok=true;
+ else{const p=JSON.parse(await ckDec(c,(await ckNet(c,"?g="+encodeURIComponent(n.giorno))).d));if(!ckOn()||CK.c!==c)return false;
+  if((p.pv||0)>DATA_V){ckErr="v";ckDraw();return false}
+  const h=ckS(p);
+  if(h===ckS()||CK.o&&h===CK.o){CK.t=n.t;CK.s=h;CK.u=ckU(p);CK.o="";ckPut();ok=true}
+  else if(chkBk(p).er.length)ckErr="x";
+  else if(syBusy())syWait();
+  else if(CK.u&&CK.u===ckU()){const d=ckU(p)!==ckU();syPut(p,n.t);if(d)syToast(TT("Dati aggiornati da un altro dispositivo","Données mises à jour depuis un autre appareil"))}
+  else if(sySkip!==n.t)syChoice(p,n);
+  else ckErr="d"}
+ }catch(e){ckErr="x"}finally{syRun=false}ckDraw();return ok}
+function syChoice(p,n){syAsk=true;ckErr="d";const c=o=>(o.tests||[]).length+TT(" test, "," tests, ")+(o.diary||[]).length+TT(" righe di diario"," lignes de journal");
+ popup(ckH(TT("Quale versione tenere?","Quelle version garder ?"))+'<p class="ckp">'+TT("Su questo dispositivo ci sono modifiche non ancora salvate online, e nel frattempo i dati sono cambiati da un altro dispositivo.","Cet appareil contient des modifications pas encore enregistrées en ligne, et entre-temps les données ont changé depuis un autre appareil.")+'</p><ul class="hl"><li><b>'+TT("Questo dispositivo:","Cet appareil :")+"</b> "+c(S)+'</li><li><b>Online:</b> '+c(p)+TT(", salvata il ",", enregistrée le ")+ckWhen(n.t)+'</li></ul><p class="ckp">'+TT("La versione non scelta viene sostituita.","La version non choisie est remplacée.")+'</p><div class="top"><button id="syme">'+TT("Questo dispositivo","Cet appareil")+'</button><button id="syon">Online</button></div>');
+ const el=document.getElementById("pop"),iv=setInterval(()=>{if(!el.isConnected||el.classList.contains("out")){clearInterval(iv);if(syAsk){syAsk=false;sySkip=n.t;ckDraw()}}},200);
+ $("#syme").onclick=()=>{syAsk=false;CK.t=n.t;CK.s="";ckErr="";ckPut();closePop();ckSend()};
+ $("#syon").onclick=()=>{syAsk=false;try{localStorage.setItem(UNDO,JSON.stringify({t:new Date().toISOString(),s:S,on:CK.c,nw:0}))}catch(e){}closePop();syPut(p,n.t);try{const u=JSON.parse(localStorage.getItem(UNDO));u.sig=logSig();u.all=allSig();localStorage.setItem(UNDO,JSON.stringify(u))}catch(e){}go(page)}}
 const ckWhen=t=>{const d=new Date(t);return dfmt(isoD(d))+", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
-const ckSub=()=>!ckOn()?"":(CK.t?TT("ultima copia: ","dernière copie : ")+ckWhen(CK.t):TT("prima copia in corso","première copie en cours"))+(ckErr?TT(" · in attesa della rete"," · en attente du réseau"):"");
+const ckSub=()=>!ckOn()?"":(CK.t?TT("ultima copia: ","dernière copie : ")+ckWhen(CK.t):TT("prima copia in corso","première copie en cours"))+({x:TT(" · in attesa della rete"," · en attente du réseau"),d:TT(" · due versioni diverse"," · deux versions différentes"),v:TT(" · aggiorna l’app per sincronizzare"," · mettez l’appli à jour pour synchroniser")}[ckErr]||"");
 function ckDraw(){const e=document.getElementById("ckst");if(e)e.textContent=ckSub()}
 const ckRow=()=>!ckOk()?"":`<label class="frow"><span>${TT("Backup online","Sauvegarde en ligne")}${ckOn()?`<small id="ckst">${ckSub()}</small>`:""}</span><span class="sw"><input type="checkbox" data-ck="sw"${ckOn()?" checked":""}><i></i></span></label>`;
 const ckH=x=>'<h3 style="margin:0 0 10px;font-size:20px">'+x+"</h3>",ckRef=()=>{if(page=="std"){const y=scrollY;go("std");scrollTo(0,y)}};
@@ -598,7 +638,7 @@ async function ckList(c,msg){msg(TT("Cerco le copie…","Recherche des copies…
  if(!L.length){msg(TT("Nessuna copia trovata con questo codice.","Aucune copie trouvée avec ce code."));return}
  popup(ckH(TT("Copie disponibili","Copies disponibles"))+'<div class="top" style="flex-direction:column">'+L.map(r=>'<button data-ckg="'+esc(r.giorno)+'">'+ckWhen(r.t)+"</button>").join("")+'</div><p class="ckp cke" id="ckm" role="status"></p>');
  document.querySelectorAll("[data-ckg]").forEach(b=>b.onclick=async()=>{let x;try{x=await ckDec(c,(await ckNet(c,"?g="+encodeURIComponent(b.dataset.ckg))).d)}catch(e){const m=$("#ckm");if(m)m.textContent=TT("Copia non scaricata. Riprova più tardi.","Copie non téléchargée. Réessayez plus tard.");return}
-  const cb=()=>{if(!CK||CK.c!==c)CK={c};ckErr="";CK.t=(L[0]||{}).t;ckPut();ckSoon()};cb.w=ckWhen(L.find(r=>r.giorno==b.dataset.ckg).t);impAsk(x,cb)})}
+  const cb=()=>{if(!CK||CK.c!==c)CK={c};ckErr="";CK.t=(L[0]||{}).t;if(b.dataset.ckg===L[0].giorno){CK.s=ckS();CK.u=ckU()}ckPut();ckSoon()};cb.c=c;cb.w=ckWhen(L.find(r=>r.giorno==b.dataset.ckg).t);impAsk(x,cb)})}
 function ckRec(){if(ckOn()){popup(ckH(TT("Recupera backup","Récupérer la sauvegarde"))+'<p class="ckp" id="ckm" role="status"></p>');ckList(CK.c,t=>{const m=$("#ckm");if(m)m.textContent=t});return}
  popup(ckH(TT("Recupera backup","Récupérer la sauvegarde"))+'<p class="ckp">'+TT("Inserisci il codice backup di 20 caratteri.","Saisissez le code de sauvegarde de 20 caractères.")+'</p><input id="ckin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="width:100%;height:48px;text-align:center;font-size:16px;margin-bottom:14px"><div class="top"><button id="ckgo">'+TT("Cerca le copie","Chercher les copies")+'</button></div><p class="ckp cke" id="ckm" role="status"></p>');
  $("#ckgo").onclick=()=>{const c=ckNorm($("#ckin").value),msg=t=>{const m=$("#ckm");if(m)m.textContent=t};if(c.length!=20||[...c].some(x=>!CKA.includes(x))){msg(TT("Il codice ha 20 caratteri: controlla di averlo copiato tutto.","Le code compte 20 caractères : vérifiez qu’il est complet."));return}ckList(c,msg)}}
@@ -790,13 +830,14 @@ function impAsk(txt,cb){let p;try{p=JSON.parse(txt)}catch(e){p=null}
   popup('<h3 style="margin:0 0 10px;font-size:20px">Backup non importato</h3><p class="sub">I tuoi dati attuali non sono stati toccati.</p><ul class="hl">'+L.map(x=>"<li>"+x+"</li>").join("")+"</ul>");return}
  const nt=p.tests.length,nd=(p.diary||[]).length,lt=p.tests.map(t=>t.date).sort().pop(),ct=(S.tests||[]).length,cd=(S.diary||[]).length;
  const less=nt<ct||nd<cd;
- popup('<h3 style="margin:0 0 10px;font-size:20px">'+(cb?TT("Recuperare questa copia?","Récupérer cette copie ?"):"Importare questo backup?")+'</h3><ul class="hl"><li><b>'+(cb?TT("Nella copia:","Dans la copie :"):"Nel file:")+'</b> '+nt+TT(" test",nt==1?" test":" tests")+(lt?TT(" (ultimo "," (dernier ")+dfmt(lt)+")":"")+", "+nd+TT(" righe di diario",nd==1?" ligne de journal":" lignes de journal")+(cb?TT(", copia del ",", copie du ")+cb.w:p.lastBackup?TT(", salvato il ",", enregistré le ")+dfmt(p.lastBackup):"")+(p.appV?TT(" (app V "," (appli V ")+p.appV+")":"")+".</li><li><b>Ora nell’app:</b> "+ct+" test, "+cd+" righe di diario.</li></ul>"+(less?'<p class="dn">Attenzione: il file contiene meno dati di quelli attuali. Importandolo li sostituisci.</p>':"")+'<p class="sub">Importando, i dati attuali vengono sostituiti. Ne tengo una copia, così puoi annullare dal Diario.</p><div class="top"><button id="impok">Importa</button></div>');
- $("#impok").onclick=()=>{try{localStorage.setItem(UNDO,JSON.stringify({t:new Date().toISOString(),s:S}))}catch(e){}
-  const base={schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]};S=Object.assign(base,p);delete S.pvOrig;LOCK=false;normS();save();try{const u=JSON.parse(localStorage.getItem(UNDO));u.sig=logSig();localStorage.setItem(UNDO,JSON.stringify(u))}catch(e){}applyTheme();closePop();if(cb)cb();go("diario");const m=$("#st");if(m)m.textContent="Backup importato."}}
+ popup('<h3 style="margin:0 0 10px;font-size:20px">'+(cb?TT("Recuperare questa copia?","Récupérer cette copie ?"):"Importare questo backup?")+'</h3><ul class="hl"><li><b>'+(cb?TT("Nella copia:","Dans la copie :"):"Nel file:")+'</b> '+nt+TT(" test",nt==1?" test":" tests")+(lt?TT(" (ultimo "," (dernier ")+dfmt(lt)+")":"")+", "+nd+TT(" righe di diario",nd==1?" ligne de journal":" lignes de journal")+(cb?TT(", copia del ",", copie du ")+cb.w:p.lastBackup?TT(", salvato il ",", enregistré le ")+dfmt(p.lastBackup):"")+(p.appV?TT(" (app V "," (appli V ")+p.appV+")":"")+".</li><li><b>Ora nell’app:</b> "+ct+" test, "+cd+" righe di diario.</li></ul>"+(less?'<p class="dn">Attenzione: il file contiene meno dati di quelli attuali. Importandolo li sostituisci.</p>':"")+'<p class="sub">'+(cb?TT("Recuperandola, i dati attuali vengono sostituiti.","En la récupérant, les données actuelles sont remplacées.")+TT(" Ne tengo una copia, così puoi annullare dal Diario."," J’en garde une copie : vous pourrez annuler depuis le Journal."):"Importando, i dati attuali vengono sostituiti. Ne tengo una copia, così puoi annullare dal Diario.")+'</p><div class="top"><button id="impok">Importa</button></div>');
+ $("#impok").onclick=()=>{try{localStorage.setItem(UNDO,JSON.stringify({t:new Date().toISOString(),s:S,on:cb?cb.c:0,nw:cb&&!ckOn()?1:0}))}catch(e){}
+  const base={schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]};S=Object.assign(base,p);delete S.pvOrig;LOCK=false;normS();save();try{const u=JSON.parse(localStorage.getItem(UNDO));u.sig=logSig();u.all=allSig();localStorage.setItem(UNDO,JSON.stringify(u))}catch(e){}applyTheme();closePop();if(cb)cb();go("diario");const m=$("#st");if(m)m.textContent="Backup importato."}}
 function undoImp(){let u;try{u=JSON.parse(localStorage.getItem(UNDO))}catch(e){}if(!u||!u.s)return;
- popup('<h3 style="margin:0 0 10px;font-size:20px">Annullare l’importazione?</h3><p class="sub">Ripristino i dati che avevi prima del '+dfmt(u.t.slice(0,10))+" ("+(u.s.tests||[]).length+" test, "+(u.s.diary||[]).length+' righe di diario). I dati attuali verranno sostituiti.</p><div class="top"><button id="undook">Ripristina</button><button class="small pclose">Annulla</button></div>');
- $("#undook").onclick=()=>{S=Object.assign({schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]},u.s);normS();save();try{localStorage.removeItem(UNDO)}catch(e){}applyTheme();closePop();go("diario")}}
-const logSig=()=>{const d=S.diary||[],h=x=>{let a=0;for(let i=0;i<x.length;i++)a=(a*31+x.charCodeAt(i))|0;return a};return d.length+"|"+d.reduce((m,e)=>String(e.t)>m?String(e.t):m,"")+"|"+h(JSON.stringify(d.map(e=>[e.t,e.d,e.ex,e.l,e.s,e.r])))+"|"+h(JSON.stringify(S.tests||[]))},undoInfo=()=>{try{const u=JSON.parse(localStorage.getItem(UNDO));if(!u||!u.s)return null;if(u.sig&&u.sig!==logSig())return null;if((S.diary||[]).some(e=>String(e.t)>String(u.t)))return null;return u}catch(e){return null}};
+ popup('<h3 style="margin:0 0 10px;font-size:20px">Annullare l’importazione?</h3><p class="sub">Ripristino i dati che avevi prima del '+dfmt(u.t.slice(0,10))+" ("+(u.s.tests||[]).length+" test, "+(u.s.diary||[]).length+' righe di diario). I dati attuali verranno sostituiti.'+(u.on&&!u.nw&&ckOn()?TT(" Anche la copia online di oggi verrà aggiornata con questi dati."," La copie en ligne d’aujourd’hui sera aussi mise à jour avec ces données."):u.nw&&ckOn()?TT(" Il backup online si spegne, le copie online restano."," La sauvegarde en ligne se désactive, les copies en ligne restent."):"")+'</p><div class="top"><button id="undook">Ripristina</button><button class="small pclose">Annulla</button></div>');
+ $("#undook").onclick=()=>{S=Object.assign({schema:2,lvl:"",prof:{},std:{l:4},lift:{},tests:[]},u.s);if(u.nw&&ckOn()&&CK.c===u.on){clearTimeout(ckTm);CK=null;ckErr="";ckPut()}normS();save();try{localStorage.removeItem(UNDO)}catch(e){}applyTheme();closePop();go("diario")}}
+const UNX=["off","theme","vw","lastBackup","bkSig","bkDis","welcomed","instSeen","cycEv","hist","autoR","pv","pvOrig","lkc","lfd","bump","bumpT","exm"],allSig=()=>{const o={};Object.keys(S).sort().forEach(k=>{const v=S[k];if(!UNX.includes(k)&&v!=null&&!(typeof v=="object"&&!Object.keys(v).length))o[k]=v});const x=JSON.stringify(o);let a=0;for(let i=0;i<x.length;i++)a=(a*31+x.charCodeAt(i))|0;return x.length+"|"+a};
+const logSig=()=>{const d=S.diary||[],h=x=>{let a=0;for(let i=0;i<x.length;i++)a=(a*31+x.charCodeAt(i))|0;return a};return d.length+"|"+d.reduce((m,e)=>String(e.t)>m?String(e.t):m,"")+"|"+h(JSON.stringify(d.map(e=>[e.t,e.d,e.ex,e.l,e.s,e.r])))+"|"+h(JSON.stringify(S.tests||[]))},undoInfo=()=>{try{const u=JSON.parse(localStorage.getItem(UNDO));if(!u||!u.s||ckOk()&&ckOn()&&CK.c!==u.on)return null;if(u.all!==allSig())return null;if(u.sig&&u.sig!==logSig())return null;if((S.diary||[]).some(e=>String(e.t)>String(u.t)))return null;return u}catch(e){return null}};
 function csvEsc(v){v=v==null?"":String(v);const n=num(v);if(n!==null&&/^-?[\d.,]+$/.test(v.trim()))v=String(n).replace(".",",");return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 const csvTxt=rows=>"\uFEFF"+rows.map(r=>r.map(csvEsc).join(";")).join("\r\n")+"\r\n";
 function csvTests(){const hd=["Data","Peso (kg)","Altezza (cm)"].concat(T.map(t=>t[2]+(t[4]?" ("+t[4]+")":"")));
@@ -1706,7 +1747,7 @@ cs.onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id=="csgo"){const o={sets:CU.sets,reps:CU.reps,work:CU.work,gap:CU.gap,rest:CU.rest,word:"Serie",info:""};cs.hidden=true;openT(o);return}
  if(b.dataset.k){const k=b.dataset.k,d=+b.dataset.d,f=CSF.find(x=>x[0]==k),v=CU[k],st=f[2]?(d>0?(v<10?1:v<60?5:15):(v<=10?1:v<=60?5:15)):1;CU[k]=Math.max(f[3],v+d*st);drawCS()}};
 const cron=document.getElementById("cron");if(cron)cron.onclick=openCS;
-if(ckOn())ckSoon();
+ckBack();
 
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
