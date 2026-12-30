@@ -17,7 +17,7 @@ Niente account, niente pubblicità. Funziona su iPhone, Android e computer, anch
 - Una barra per ogni test: da dove parti, dove sei, dove vuoi arrivare.
 - Confronto con il test prima e con un anno fa.
 - Storico di tutti i valori.
-- Gli obiettivi li metti tu, o carichi i Gold Standard di Lattice (valori donna).
+- Gli obiettivi li metti tu.
 
 ### Allenamento
 - Cicli di 8 settimane. I carichi salgono piano, con scarico alla 4 e alla 8.
@@ -51,9 +51,6 @@ Niente account, niente pubblicità. Funziona su iPhone, Android e computer, anch
 - Se vuoi c'è il **backup online**: copia cifrata automatica, senza email né password. Hai un codice e con quello ritrovi tutto su un altro telefono. Tieni sincronizzati anche più dispositivi.
 - Oppure esporti un file di backup a mano.
 
-### Aspetto
-6 temi. Uno parla francese.
-
 ## Come si installa
 
 Si apre dal browser e si mette sulla schermata Home. Non passa dagli store.
@@ -79,7 +76,7 @@ Si aggiorna da sola. Se c'è una versione nuova, la vedi alla seconda apertura.
 
 I calcoli partono da fonti vere (ACSM, NSCA, Lattice, studi sull'arrampicata). Dove una fonte non c'è, l'app lo dice. Trovi tutto in *Protocolli e fonti*, e quasi tutto si può cambiare.
 
-Non sostituisce un allenatore né un fisioterapista. Se qualcosa fa male, fermati. L'app non è collegata a Lattice Training.
+Non sostituisce un allenatore né un fisioterapista. Se qualcosa fa male, fermati.
 
 ## Chi l'ha fatta
 
