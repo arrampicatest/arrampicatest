@@ -14,12 +14,18 @@ Niente account, niente pubblicità. Funziona su iPhone, Android e computer, anch
 - Ti ricorda quando rifarli: ogni 8 settimane.
 
 ### Risultati
+
+<img src="immagini/1-risultati.png" width="480" alt="Pagina Risultati: una barra per ogni test, con obiettivo e confronti">
+
 - Una barra per ogni test: da dove parti, dove sei, dove vuoi arrivare.
 - Confronto con il test prima e con un anno fa.
 - Storico di tutti i valori.
 - Gli obiettivi li metti tu.
 
 ### Allenamento
+
+<img src="immagini/2-allenamento.png" width="480" alt="Pagina Allenamento: la scheda divisa per giorni, con i carichi">
+
 - Cicli di 8 settimane. I carichi salgono piano, con scarico alla 4 e alla 8.
 - Serie, ripetizioni, kg e recuperi calcolati sui tuoi test.
 - Troppo facile o troppo duro? Tasti **+** e **−**, e l'app se lo ricorda.
@@ -29,17 +35,26 @@ Niente account, niente pubblicità. Funziona su iPhone, Android e computer, anch
 - Esporti la scheda in PDF o la condividi come immagine.
 
 ### Timer
+
+<img src="immagini/3-timer.png" width="480" alt="Timer a tutto schermo durante una serie di repeaters">
+
 - Parte dal play di ogni esercizio, con lavoro, pause e serie già impostati.
 - Ha i suoni, quindi puoi non guardare lo schermo. Si può ridurre in fondo alla pagina.
 - C'è anche un timer libero da impostare a mano.
 
 ### Diario
+
+<img src="immagini/4-diario.png" width="480" alt="Pagina Diario: ore per mese e giorni di allenamento a settimana">
+
 - Si riempie da solo quando spunti gli esercizi.
 - Per boulder e lead segni i gradi e i flash.
 - Grafici: ore al mese, giorni a settimana, gradi chiusi.
 - Importa ed esporta CSV (Excel, Numbers, Fogli Google).
 
 ### Allenatore virtuale
+
+<img src="immagini/5-allenatore.png" width="480" alt="Allenatore virtuale: confronto tra i test e una proposta di modifica">
+
 - Confronta i test e ti dice se migliori, sei in stallo o cali. Se serve propone una modifica, e la applichi solo se vuoi.
 - Guarda anche costanza, volume e flash.
 - **Settimana in casa:** toglie quello che richiede la palestra e passa a elastici e corpo libero.
