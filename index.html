@@ -360,7 +360,7 @@ html[data-th="3"] .pills.hm .pill{background:#fff;color:#000;border-color:#fff}h
 </head>
 <body>
 <main>
-<header><h1>ArrampicaTest <small class="ver">V 5.4</small></h1><button id="who"></button></header>
+<header><h1>ArrampicaTest <small class="ver">V 5.4.1</small></h1><button id="who"></button></header>
 <nav id="nav"></nav>
 <div id="view"></div>
 </main>
@@ -395,7 +395,7 @@ l:["In piedi, gambe tese, piega il busto in avanti e segna fin dove arrivi: gino
 const UNIT={tot:"% BW",load:"% BW",sec:"s",rep:" rip.",pct:"% altezza"};
 const LVL=["Mani alle ginocchia","Dita ai piedi","Dita a terra","Nocche a terra","Palmi a terra"];
 const SUNIT={lvl:"livello 0–4",tot:"% del peso corporeo",load:"% del peso corporeo",sec:"secondi",rep:"ripetizioni",pct:"% altezza",txt:"testo"};
-const KEY="test-arrampicata-open-v1",DATA_V=16,APPV="5.4";let LOCK=false;
+const KEY="test-arrampicata-open-v1",DATA_V=16,APPV="5.4.1";let LOCK=false;
 const CLIMB={bou:1,lea:1,cir:1,fal:1};
 const lkOf=id=>{const c=(S.lkc||{})[id];return c!==undefined?c:LIBS[id].lk};
 const IS_APP=true;
@@ -1364,7 +1364,7 @@ function addLib(id,w){if(S.vw=="g"&&!LK()){closePop();setTimeout(()=>daysPop(id,
 function ask1rm(id,w){popup('<h3 style="margin:0 0 10px;font-size:20px">'+LIBS[id].n+'</h3><p>Prima volta: inserisci il tuo 1RM, cioè il carico massimo con cui fai 1 ripetizione ('+(LIBS[id].tot?"kg totali":"kg per mano")+'). Se non lo conosci inserisci una stima: la correggi quando vuoi in Protocolli e fonti.</p><input id="l1rm" inputmode="decimal" placeholder="1RM ('+(LIBS[id].tot?"kg totali":"kg per mano")+')"><button class="small" id="l1ok">Conferma e aggiungi</button><p id="l1m" style="color:#8c0a14"></p>',true);
  document.getElementById("l1ok").onclick=()=>{const v=num(document.getElementById("l1rm").value);if(v===null||v<=0){document.getElementById("l1m").textContent="Inserisci un numero maggiore di zero.";return}S.lift[id]=String(v).replace(".",",");addLib(id,w)}}
 const CHL='<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>',BOLT=f=>'<svg width="30" height="30" viewBox="0 0 24 24" fill="'+(f?"#000":"none")+'" stroke="#000" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',CHR='<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg>',CHP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
-function sugIdx(id,W){const all=(S.diary||[]).filter(e=>e.ex==id&&e.gi!=null).sort((x,y)=>x.t<y.t?-1:1);if(!all.length)return null;const lim=Date.now()-56*864e5;let a=all.filter(e=>new Date(e.d).getTime()>=lim);if(!a.length)a=[all.at(-1)];a=a.slice(-3);let i=Math.ceil(a.reduce((q,e)=>q+e.gi,0)/a.length);const k=W.k,rp=S.rip&&(!selW||selW==curW());i+=(rp||k==3)?-2:k==2?2:0;return Math.max(0,Math.min(GR.length-1,i))}
+function sugIdx(id,W){let all=(S.diary||[]).filter(e=>e.ex==id&&e.gi!=null).sort((x,y)=>x.t<y.t?-1:1);if(!all.length)return null;const mo=isoD(monOf(today0())),pr=all.filter(e=>e.d<mo);if(pr.length)all=pr;const lim=Date.now()-56*864e5;let a=all.filter(e=>new Date(e.d).getTime()>=lim);if(!a.length)a=[all.at(-1)];a=a.slice(-3);let i=Math.ceil(a.reduce((q,e)=>q+e.gi,0)/a.length);const k=W.k,rp=S.rip&&(!selW||selW==curW());i+=(rp||k==3)?-2:k==2?2:0;return Math.max(0,Math.min(GR.length-1,i))}
 function climbPop(id){const o=LIBS[id],W=wk(selW||curW()),sg=sugIdx(id,W),la=(S.diary||[]).filter(e=>e.ex==id&&e.gi!=null).sort((x,y)=>x.t<y.t?-1:1).at(-1),why=la?"media: "+GR[sg]:"";let gs=[sg===null?GR.indexOf("6a"):sg],fl=[false];
  const rows=()=>gs.map((g,i)=>'<div class="grow"><button class="gfl" data-gf="'+i+'" aria-pressed="'+(!!fl[i])+'" aria-label="Flash">'+BOLT(!!fl[i])+'</button><button class="gar" data-gm="'+i+'" aria-label="Grado più basso">'+CHL+'</button><b>'+GR[g]+'</b><button class="gar" data-gp="'+i+'" aria-label="Grado più alto">'+CHR+'</button>'+(i?'<button class="gdel" data-gd="'+i+'" aria-label="Elimina questa riga">−</button>':'')+'</div>').join("");
  popup('<h3 style="margin:0 0 10px;font-size:20px">'+o.n+' · '+o.min/60+' ore</h3><p style="margin:0">Gradi chiusi (scala francese)</p><p class="mut" style="margin:2px 0 6px;font-size:13px">'+why+'</p><div id="grows">'+rows()+'</div><button class="gadd" id="gadd" aria-label="Aggiungi un grado">'+CHP+'</button>'+(o.belay?'<select id="gmd"><option value="da primo">Da primo</option><option value="autobelay">Autobelay</option></select>':'')+'<input id="gcm" placeholder="Commento (facoltativo)"><button class="small" id="gsv">Salva nel diario</button>',true);
